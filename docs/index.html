@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DuFeng — Zero-Metadata Local Encrypted Vault for iOS</title>
+  <meta name="description" content="One cipher, one world. No master password, no cloud server, no file directory. Local 48 MiB Argon2id + AES-256-GCM vaults with immutable version chains, zero-roll camera, and DFC2 cross-device encrypted backups." />
+  <meta name="theme-color" content="#08090c" />
+  <link rel="icon" type="image/png" href="./assets/app-icon.png" />
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="DuFeng — One Cipher, One World" />
+  <meta property="og:description" content="Zero master password · Zero cloud · Local 48 MiB Argon2id + AES-256-GCM vaults with immutable version chains and $19.99 one-time lifetime unlock." />
+  <meta property="og:image" content="./assets/og-preview.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="DuFeng — Zero-Metadata Local Vault" />
+  <meta name="twitter:description" content="No master password. No cloud. One cipher derives one isolated AES-256-GCM space locally." />
+  <meta name="twitter:image" content="./assets/og-preview.png" />
+
+  <style>
+    :root {
+      --bg: #08090d;
+      --bg-2: #101218;
+      --glass: rgba(255, 255, 255, 0.045);
+      --glass-border: rgba(255, 255, 255, 0.11);
+      --ink: #f5f3ef;
+      --muted: #9f9b93;
+      --accent: #d6ab5c;
+      --accent-soft: #e9c98a;
+      --accent-wash: rgba(214, 171, 92, 0.12);
+      --terracotta: #d47949;
+      --sage: #67ae88;
+      --radius: 22px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; color-scheme: dark; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Hiragino Sans", "Apple SD Gothic Neo", sans-serif;
+      background:
+        radial-gradient(920px 520px at 18% -6%, rgba(214, 171, 92, 0.16), transparent 62%),
+        radial-gradient(760px 460px at 88% 14%, rgba(212, 121, 73, 0.12), transparent 58%),
+        radial-gradient(640px 420px at 50% 96%, rgba(58, 76, 108, 0.16), transparent 60%),
+        var(--bg);
+      color: var(--ink);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; }
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+
+    /* Nav */
+    .nav {
+      position: sticky; top: 0; z-index: 40;
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      background: rgba(8, 9, 13, 0.78);
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+    }
+    .nav-in { display: flex; align-items: center; justify-content: space-between; height: 68px; gap: 16px; }
+    .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; font-weight: 700; font-size: 18px; letter-spacing: -0.02em; }
+    .brand img { width: 36px; height: 36px; border-radius: 9px; box-shadow: 0 6px 18px rgba(0,0,0,0.45); }
+    .nav-links { display: flex; gap: 26px; font-size: 14px; color: var(--muted); }
+    .nav-links a { text-decoration: none; transition: color .15s; }
+    .nav-links a:hover { color: var(--ink); }
+    .nav-right { display: flex; align-items: center; gap: 10px; }
+    .pill-btn {
+      padding: 7px 14px; border-radius: 999px; font-size: 13px; font-weight: 600;
+      border: 1px solid var(--glass-border); background: var(--glass); color: var(--ink);
+      cursor: pointer; transition: all .15s;
+    }
+    .pill-btn:hover { background: rgba(255,255,255,0.1); border-color: rgba(214,171,92,0.45); }
+    .cta-btn {
+      display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px; border-radius: 999px;
+      background: linear-gradient(135deg, #e5be74, #c99646); color: #090a0d !important;
+      font-weight: 700; font-size: 14px; text-decoration: none; transition: transform .15s, box-shadow .15s;
+    }
+    .cta-btn:hover { transform: translateY(-1px); box-shadow: 0 10px 28px rgba(214,171,92,0.28); }
+    .ghost-btn {
+      display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px; border-radius: 999px;
+      border: 1px solid var(--glass-border); background: var(--glass); color: var(--ink);
+      font-weight: 600; font-size: 14px; text-decoration: none;
+    }
+
+    /* Hero */
+    .hero { padding: 86px 0 48px; text-align: center; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 14px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--accent-soft); background: var(--accent-wash);
+      border: 1px solid rgba(214,171,92,0.28); margin-bottom: 22px;
+    }
+    h1 {
+      font-size: clamp(36px, 6vw, 62px); line-height: 1.1; font-weight: 700;
+      letter-spacing: -0.03em; margin-bottom: 20px;
+    }
+    .grad {
+      background: linear-gradient(135deg, #f8f5ef 20%, #e7c582 85%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .hero-sub {
+      max-width: 680px; margin: 0 auto 30px; font-size: 17px; color: var(--muted);
+    }
+    .hero-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; margin-bottom: 44px; }
+    .showcase-frame {
+      border-radius: 26px; overflow: hidden;
+      border: 1px solid var(--glass-border); background: rgba(255,255,255,0.03);
+      box-shadow: 0 28px 80px rgba(0,0,0,0.55);
+    }
+    .showcase-frame img { display: block; width: 100%; height: auto; }
+
+    /* Sections */
+    section { padding: 68px 0; }
+    .sec-head { text-align: center; max-width: 680px; margin: 0 auto 42px; }
+    .sec-head h2 { font-size: clamp(26px, 4vw, 38px); letter-spacing: -0.025em; margin-bottom: 12px; }
+    .sec-head p { color: var(--muted); font-size: 15.5px; }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 18px; }
+    .card {
+      background: var(--glass); border: 1px solid var(--glass-border);
+      border-radius: var(--radius); padding: 26px;
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    }
+    .card-tag {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px; letter-spacing: 0.1em; color: var(--accent-soft);
+      text-transform: uppercase; margin-bottom: 10px;
+    }
+    .card h3 { font-size: 18px; margin-bottom: 8px; letter-spacing: -0.01em; }
+    .card p { font-size: 14px; color: var(--muted); }
+
+    /* Pricing */
+    .pricing-card {
+      max-width: 720px; margin: 0 auto;
+      background: linear-gradient(180deg, rgba(214,171,92,0.09), rgba(255,255,255,0.03));
+      border: 1px solid rgba(214,171,92,0.28); border-radius: 26px; padding: 34px;
+    }
+    .price-row { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 14px; margin-bottom: 22px; }
+    .price { font-size: 42px; font-weight: 700; letter-spacing: -0.03em; }
+    .badge-life {
+      padding: 6px 14px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      color: var(--accent-soft); background: var(--accent-wash); border: 1px solid rgba(214,171,92,0.32);
+    }
+    .matrix { border-top: 1px solid rgba(255,255,255,0.08); margin-bottom: 22px; }
+    .m-row {
+      display: grid; grid-template-columns: 1fr 90px 110px; gap: 12px; align-items: center;
+      padding: 13px 0; border-bottom: 1px solid rgba(255,255,255,0.07); font-size: 14px;
+    }
+    .m-free { text-align: center; color: var(--muted); }
+    .m-pro { text-align: right; color: var(--accent-soft); font-weight: 600; }
+
+    /* FAQ / Support */
+    .faq { max-width: 780px; margin: 0 auto; display: grid; gap: 14px; }
+    .faq .card h3 { font-size: 16px; }
+
+    footer {
+      border-top: 1px solid rgba(255,255,255,0.08);
+      padding: 36px 0 56px; color: var(--muted); font-size: 13.5px;
+    }
+    .foot-in { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 16px; align-items: center; }
+    .foot-links { display: flex; gap: 20px; }
+    .foot-links a { text-decoration: none; }
+    .foot-links a:hover { color: var(--ink); }
+
+    [data-lang="zh"] { display: none; }
+    html.lang-zh [data-lang="en"] { display: none; }
+    html.lang-zh [data-lang="zh"] { display: initial; }
+    html.lang-zh .block-zh { display: block; }
+    .block-zh { display: none; }
+    html.lang-zh .block-en { display: none; }
+
+    @media (max-width: 720px) {
+      .nav-links { display: none; }
+      .m-row { grid-template-columns: 1fr 70px 90px; font-size: 13px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <div class="wrap nav-in">
+      <a class="brand" href="#">
+        <img src="./assets/app-icon.png" alt="DuFeng Icon" />
+        <span>DuFeng</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#features"><span data-lang="en">Features</span><span data-lang="zh">核心能力</span></a>
+        <a href="#security"><span data-lang="en">Security</span><span data-lang="zh">安全架构</span></a>
+        <a href="#pricing"><span data-lang="en">Pricing</span><span data-lang="zh">定价</span></a>
+        <a href="#support"><span data-lang="en">Support</span><span data-lang="zh">支持与问答</span></a>
+      </nav>
+      <div class="nav-right">
+        <button class="pill-btn" id="langToggle" type="button">中文</button>
+        <a class="cta-btn" href="#pricing"><span data-lang="en">Get iOS App</span><span data-lang="zh">获取 iOS 版</span></a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div class="eyebrow">
+        <span data-lang="en">Zero Master Password · Zero Cloud · iOS 26 Liquid Glass</span>
+        <span data-lang="zh">无主密码 · 零云端 · iOS 26 液态玻璃</span>
+      </div>
+      <h1 class="grad">
+        <span data-lang="en">One Cipher. One World.<br/>Zero Trace Left Behind.</span>
+        <span data-lang="zh">一密一世界。<br/>无主密，无痕迹。</span>
+      </h1>
+      <p class="hero-sub">
+        <span data-lang="en">DuFeng derives a completely isolated local AES-256-GCM vault from every passphrase you type — no login, no vault list, no cloud servers. Built with 48 MiB Argon2id, immutable version chains, zero-roll camera, and double-encrypted DFC2 cross-device sync.</span>
+        <span data-lang="zh">每个密语都在本地独立派生一座专属 AES-256-GCM 加密空间——没有登录、没有空间目录、没有任何云端服务器。内置 48 MiB Argon2id、不可变版本链、不进相册直拍相机与 DFC2 双层加密跨端备份。</span>
+      </p>
+      <div class="hero-actions">
+        <a class="cta-btn" href="#pricing"><span data-lang="en">Download on the App Store</span><span data-lang="zh">前往 App Store 下载</span></a>
+        <a class="ghost-btn" href="#security"><span data-lang="en">Read Crypto Spec</span><span data-lang="zh">查看加密架构</span></a>
+      </div>
+
+      <div class="showcase-frame">
+        <img class="block-en" src="./assets/showcase-grid.png" alt="DuFeng iOS Showcase" />
+        <img class="block-zh" src="./assets/showcase-grid-zh.png" alt="DuFeng 独封界面预览" />
+      </div>
+    </section>
+
+    <section id="features">
+      <div class="sec-head">
+        <h2>
+          <span data-lang="en">Built Like a Precision Optical Instrument</span>
+          <span data-lang="zh">如精密光学仪器般纯粹与克制</span>
+        </h2>
+        <p>
+          <span data-lang="en">Every interaction is designed for calm privacy, instant retrieval, and zero plaintext residue on disk.</span>
+          <span data-lang="zh">每一处交互都围绕极简静默、纯内存预览与零明文磁盘残留而打磨。</span>
+        </p>
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-tag">01 · BLIND RETRIEVAL</div>
+          <h3><span data-lang="en">Plausible Deniability by Design</span><span data-lang="zh">天生可否认盲检机制</span></h3>
+          <p><span data-lang="en">No space counter or file directory exists. Unused passphrases silently open an empty space with zero error clues.</span><span data-lang="zh">从不暴露空间数量与文件列表。输入未使用的密语仅静默打开空白空间，无任何报错提示。</span></p>
+        </div>
+        <div class="card">
+          <div class="card-tag">02 · 4-WAY CAPTURE</div>
+          <h3><span data-lang="en">Zero-Roll Direct Camera &amp; All Formats</span><span data-lang="zh">四路直封采集 · 相机不进相册</span></h3>
+          <p><span data-lang="en">Import photos/videos, any file format, write Markdown notes, or capture directly into encrypted RAM with automatic EXIF removal.</span><span data-lang="zh">相册多选、不限格式文件、直接写笔记与安全相机直拍，自动剥除 EXIF 元数据且绝不写入系统相册。</span></p>
+        </div>
+        <div class="card">
+          <div class="card-tag">03 · VERSION CHAINS</div>
+          <h3><span data-lang="en">Immutable Snapshots &amp; Selective Erase</span><span data-lang="zh">不可变版本链与精准物理销毁</span></h3>
+          <p><span data-lang="en">Apple Notes–style rich editing appends verifiable immutable snapshots (v1 → v2 → v3) with a clean bottom-sheet version history, decrypt-to-device export, and zero-overwrite single-version deletion.</span><span data-lang="zh">备忘录级富文本编辑自动派生 v1→v2→v3 不可变快照，仅最新版本可改，历史快照通过底部抽屉随时回看、解密下载或单版本全零覆写销毁。</span></p>
+        </div>
+      </div>
+    </section>
+
+    <section id="security">
+      <div class="sec-head">
+        <h2>
+          <span data-lang="en">Defense-in-Depth Cryptographic Architecture</span>
+          <span data-lang="zh">端侧 + 离线双层纵深加密架构</span>
+        </h2>
+        <p>
+          <span data-lang="en">No accounts, no third-party SDKs, and system-enforced security invariants that cannot be weakened.</span>
+          <span data-lang="zh">零账号、零第三方统计 SDK，底层安全防线由系统强制执行。</span>
+        </p>
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-tag">ARGON2ID · 48 / 64 MIB</div>
+          <h3><span data-lang="en">Memory-Hard Key Derivation</span><span data-lang="zh">高抗性内存硬密钥派生</span></h3>
+          <p><span data-lang="en">48 MiB / t=3 Argon2id for space unlock (~63 ms on Apple Silicon) + per-block random 16B salt HKDF-SHA256 + 256 KiB Chunked AES-256-GCM.</span><span data-lang="zh">48 MiB / 3 轮 Argon2id 派生空间密钥（单次仅 ~63 ms），配合单块独立随机盐 HKDF 与 256 KiB 分块 AES-256-GCM。</span></p>
+        </div>
+        <div class="card">
+          <div class="card-tag">DFC2 CONTAINER</div>
+          <h3><span data-lang="en">Double-Encrypted Offline Backups</span><span data-lang="zh">DFC2 外层随机盐加密备份</span></h3>
+          <p><span data-lang="en">Date-range .dufeng exports wrap every backup in a unique 32B random salt + 64 MiB Argon2id outer AES-GCM envelope — zero metadata leaked, 0-conflict iOS/Android merge.</span><span data-lang="zh">按日历区间导出时自动以 32 字节随机盐 + 64 MiB Argon2id 外层加密，隐藏块数与时间并防御离线彩虹表，跨端合并 0 冲突。</span></p>
+        </div>
+        <div class="card">
+          <div class="card-tag">SYSTEM ENFORCED</div>
+          <h3><span data-lang="en">24s Backoff &amp; Instant RAM Wipe</span><span data-lang="zh">24 秒防试探与离屏内存清零</span></h3>
+          <p><span data-lang="en">Mandatory 1s→2s→4s→8s→24s probe backoff (never reset by entering real spaces), screen-capture blocking, and instant RAM zeroization on backgrounding.</span><span data-lang="zh">系统强制 1s→2s→4s→8s→24s 渐进退避（进已有空间不重置），防截屏遮蔽并在切后台瞬间清零内存密钥与缩略图。</span></p>
+        </div>
+      </div>
+    </section>
+
+    <section id="pricing">
+      <div class="sec-head">
+        <h2>
+          <span data-lang="en">Zero Security Compromises. Pay Once.</span>
+          <span data-lang="zh">安全永不阉割，一次买断终身拥有</span>
+        </h2>
+        <p>
+          <span data-lang="en">No recurring subscriptions. Verified natively via Apple StoreKit 2 with Family Sharing and reinstall restore.</span>
+          <span data-lang="zh">无任何订阅续费套路。原生 Apple StoreKit 2 校验，支持家人共享与卸载重装一键恢复。</span>
+        </p>
+      </div>
+
+      <div class="pricing-card">
+        <div class="price-row">
+          <div>
+            <div class="price">$19.99</div>
+            <div style="color:var(--muted);font-size:13px;"><span data-lang="en">One-time purchase · Localized via App Store</span><span data-lang="zh">一次性买断 · 按 App Store 当地货币动态计价</span></div>
+          </div>
+          <span class="badge-life"><span data-lang="en">ONE-TIME · LIFETIME</span><span data-lang="zh">一次买断 · 终身有效</span></span>
+        </div>
+
+        <div class="matrix">
+          <div class="m-row">
+            <span><span data-lang="en">48 MiB Argon2id + AES-256-GCM Encryption</span><span data-lang="zh">48 MiB Argon2id + AES-256-GCM 满血加密</span></span>
+            <span class="m-free" style="color:var(--sage);font-weight:600;"><span data-lang="en">Full</span><span data-lang="zh">满血开放</span></span>
+            <span class="m-pro"><span data-lang="en">Full</span><span data-lang="zh">满血开放</span></span>
+          </div>
+          <div class="m-row">
+            <span><span data-lang="en">Isolated Passphrase Spaces</span><span data-lang="zh">独立密语空间上限</span></span>
+            <span class="m-free">10</span>
+            <span class="m-pro"><span data-lang="en">Unlimited</span><span data-lang="zh">无限制</span></span>
+          </div>
+          <div class="m-row">
+            <span><span data-lang="en">Files &amp; Immutable Version Chains per Space</span><span data-lang="zh">单空间文件数与完整版本链</span></span>
+            <span class="m-free">1</span>
+            <span class="m-pro"><span data-lang="en">Unlimited</span><span data-lang="zh">无限制</span></span>
+          </div>
+          <div class="m-row">
+            <span><span data-lang="en">DFC2 Encrypted Export &amp; 0-Conflict Merge</span><span data-lang="zh">跨端 DFC2 容器导出与 0 冲突合并</span></span>
+            <span class="m-free">—</span>
+            <span class="m-pro">✓</span>
+          </div>
+        </div>
+
+        <p style="font-size:12.5px;color:var(--muted);">
+          <span data-lang="en">Product ID: <code>io.dufeng.pro.lifetime</code> · 5 Languages built in (English, 中文, 日本語, 한국어, Français).</span>
+          <span data-lang="zh">商品 ID：<code>io.dufeng.pro.lifetime</code> · 内置 5 国语言（中文 / EN / 日本語 / 한국어 / FR）。</span>
+        </p>
+      </div>
+    </section>
+
+    <section id="support">
+      <div class="sec-head">
+        <h2><span data-lang="en">Support &amp; FAQ</span><span data-lang="zh">技术支持与常见问题</span></h2>
+      </div>
+      <div class="faq">
+        <div class="card">
+          <h3><span data-lang="en">Can I recover my files if I forget a passphrase?</span><span data-lang="zh">忘记密语还能找回里面的文件吗？</span></h3>
+          <p><span data-lang="en">No. DuFeng has zero servers and stores no master password or recovery backdoor. Please choose memorable high-entropy phrases and verify them during the first-seal memory check.</span><span data-lang="zh">无法找回。DuFeng 无任何云端服务器与后门，一旦遗忘密语，对应密文在数学上永久不可解密。</span></p>
+        </div>
+        <div class="card">
+          <h3><span data-lang="en">What happens if I uninstall the app?</span><span data-lang="zh">卸载 App 后已存入的文件还在吗？</span></h3>
+          <p><span data-lang="en">Uninstalling DuFeng permanently erases all local sandbox data. Always export an encrypted .dufeng backup before deleting the app or switching phones. Your Pro lifetime purchase can always be restored via Apple StoreKit 2.</span><span data-lang="zh">卸载会同步清空本机沙盒内的全部加密数据，卸载或换机前请务必先导出 .dufeng 加密备份；已购买的终身版权益可随时通过「恢复已购买的终身版」找回。</span></p>
+        </div>
+        <div class="card">
+          <h3><span data-lang="en">Contact Support</span><span data-lang="zh">联系开发者</span></h3>
+          <p><span data-lang="en">Email us anytime at <a href="mailto:support@yourdomain.com" style="color:var(--accent-soft);">support@yourdomain.com</a> (replace with your support email before publishing).</span><span data-lang="zh">技术支持与反馈邮箱：<a href="mailto:support@yourdomain.com" style="color:var(--accent-soft);">support@yourdomain.com</a>（托管前请替换为你的真实邮箱）。</span></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap foot-in">
+      <div>© 2026 DuFeng · 100% Local Zero-Metadata Architecture</div>
+      <div class="foot-links">
+        <a href="./privacy.html"><span data-lang="en">Privacy Policy</span><span data-lang="zh">隐私政策</span></a>
+        <a href="./terms.html"><span data-lang="en">Terms of Use</span><span data-lang="zh">使用条款</span></a>
+        <a href="#support"><span data-lang="en">Support</span><span data-lang="zh">技术支持</span></a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const btn = document.getElementById('langToggle');
+    const html = document.documentElement;
+    function setLang(zh) {
+      html.classList.toggle('lang-zh', zh);
+      btn.textContent = zh ? 'EN' : '中文';
+    }
+    if ((navigator.language || '').toLowerCase().startsWith('zh')) setLang(true);
+    btn.addEventListener('click', () => setLang(!html.classList.contains('lang-zh')));
+  </script>
+</body>
+</html>

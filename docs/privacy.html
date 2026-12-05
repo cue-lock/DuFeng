@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DuFeng Privacy Policy</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Segoe UI", Roboto, sans-serif;
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 36px 22px 72px;
+      line-height: 1.7;
+      background: #f9f8f6;
+      color: #181715;
+    }
+    @media (prefers-color-scheme: dark) {
+      body { background: #090a0e; color: #f2f1ee; }
+      .meta { color: #9a9891; }
+      .card { background: rgba(255,255,255,0.035); border-color: rgba(255,255,255,0.1); }
+      code { background: rgba(255,255,255,0.08); }
+    }
+    h1 { font-size: 28px; letter-spacing: -0.02em; margin-bottom: 6px; }
+    h2 { font-size: 17px; margin: 0 0 8px; }
+    .meta { color: #6b6760; font-size: 13.5px; margin-bottom: 26px; }
+    .card {
+      background: rgba(255,255,255,0.72);
+      border: 1px solid rgba(24,23,21,0.1);
+      border-radius: 16px;
+      padding: 18px 20px;
+      margin: 14px 0;
+    }
+    ul { padding-left: 20px; margin: 8px 0 0; }
+    li { margin-bottom: 6px; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.9em;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgba(24,23,21,0.07);
+    }
+    a { color: #a68456; }
+  </style>
+</head>
+<body>
+  <p style="margin-bottom:18px;font-size:13.5px;"><a href="./index.html">← Back to DuFeng</a></p>
+  <h1>DuFeng Privacy Policy</h1>
+  <p class="meta">Effective Date: December 2026 · 100% Local-First, Zero-Server Architecture</p>
+
+  <div class="card">
+    <h2>1. Zero Data Collection &amp; 100% On-Device Encryption</h2>
+    <p>DuFeng is built with a strict zero-account, zero-cloud, zero-telemetry architecture. The developer operates no backend servers and collects zero personal data, analytics, crash trackers, or usage telemetry. All files, photos, videos, PDFs, audio recordings, and notes you seal into DuFeng remain exclusively inside your device's local sandbox, encrypted with <code>Argon2id</code> (48 MiB) + <code>HKDF-SHA256</code> + <code>AES-256-GCM</code>. Decrypted previews and thumbnails live strictly in volatile RAM and are zeroed upon locking or backgrounding the app.</p>
+  </div>
+
+  <div class="card">
+    <h2>2. Device Permissions</h2>
+    <ul>
+      <li><strong>Camera &amp; Microphone:</strong> Accessed only when you open the built-in Direct Camera inside a space. EXIF location and device metadata are stripped locally before encryption, and captured media is written straight into encrypted RAM without ever touching your system Photos library.</li>
+      <li><strong>Photos Library (Import &amp; Optional Save):</strong> Read access uses Apple's privacy-preserving system <code>PhotosPicker</code> (the app receives only the items you explicitly select). Add-only Photos write permission is requested solely if you explicitly tap <em>Decrypt &amp; Save → Save to Photos Library</em>.</li>
+      <li><strong>Face ID / Biometrics:</strong> Evaluated exclusively by Apple <code>LocalAuthentication</code> when you optionally enable a per-space 4-digit secondary lock. Biometric templates never leave your device's Secure Enclave.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>3. In-App Purchases &amp; Zero Tracking</h2>
+    <p>DuFeng Pro is offered as a single one-time lifetime purchase processed exclusively by Apple App Store using native Apple <strong>StoreKit 2</strong>. DuFeng integrates zero third-party billing SDKs, zero advertising SDKs, and zero cross-app trackers (no IDFA). Entitlement verification and "Restore Purchases" rely strictly on Apple's signed StoreKit transactions tied to your Apple Account.</p>
+  </div>
+
+  <div class="card">
+    <h2>4. Encrypted Backups (.dufeng)</h2>
+    <p>When you export a <code>.dufeng</code> backup container, the container is double-encrypted locally using a unique per-export 32-byte random salt, <code>Argon2id</code> (64 MiB), and <code>AES-256-GCM</code> (<code>DFC2</code> format) before being handed to the system Files share sheet. Where you store exported backups is entirely under your control.</p>
+  </div>
+
+  <div class="card">
+    <h2>5. Global Privacy Rights (GDPR, UK GDPR, CCPA/CPRA, APPI, PIPA)</h2>
+    <p>Because DuFeng stores all encrypted data strictly on your device and transmits zero personal data to developer servers, you have complete, direct control over access, export (<code>.dufeng</code>), single-version erasure, full-file zero-overwrite deletion, and total data removal by uninstalling the app. DuFeng is not directed to children under 13 (or under 16 in the EEA).</p>
+  </div>
+
+  <div class="card">
+    <h2>6. Contact &amp; Support</h2>
+    <p>For support or privacy inquiries, contact: <a href="mailto:support@yourdomain.com">support@yourdomain.com</a> (replace with your real support email before hosting).</p>
+  </div>
+</body>
+</html>
