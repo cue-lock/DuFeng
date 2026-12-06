@@ -1,299 +1,1416 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-Hans">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DuFeng — Zero-Metadata Local Encrypted Vault for iOS</title>
-  <meta name="description" content="One cipher, one world. No master password, no cloud server, no file directory. Local 48 MiB Argon2id + AES-256-GCM vaults with immutable version chains, zero-roll camera, and DFC2 cross-device encrypted backups." />
-  <meta name="theme-color" content="#08090c" />
+  <title>DuFeng 独封 — 无主密码 · 零元数据本地加密空间</title>
+  <meta name="description" content="一密一世界，无主密无痕迹。48 MiB Argon2id + AES-256-GCM 纯本地加密空间，含不进相册安全相机、备忘录级富文本与不可变版本链、DFC2 双层加密跨端备份与密语玩法锦囊。" />
+  <meta name="theme-color" content="#07080b" />
+  <meta name="apple-itunes-app" content="app-id=6843372025" />
   <link rel="icon" type="image/png" href="./assets/app-icon.png" />
 
   <!-- Open Graph -->
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="DuFeng — One Cipher, One World" />
-  <meta property="og:description" content="Zero master password · Zero cloud · Local 48 MiB Argon2id + AES-256-GCM vaults with immutable version chains and $19.99 one-time lifetime unlock." />
+  <meta property="og:title" content="DuFeng 独封 — 一密一世界，无主密无痕迹" />
+  <meta property="og:description" content="告别「一把主密码一秒全裸奔」。100% 本地 48 MiB Argon2id + AES-256-GCM 盲检空间，内置密语防忘玩法锦囊与 $19.99 一次性终身买断。" />
   <meta property="og:image" content="./assets/og-preview.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
 
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="DuFeng — Zero-Metadata Local Vault" />
-  <meta name="twitter:description" content="No master password. No cloud. One cipher derives one isolated AES-256-GCM space locally." />
+  <meta name="twitter:title" content="DuFeng — One Cipher, One World" />
+  <meta name="twitter:description" content="No master password. No cloud. No directory. Local 48 MiB Argon2id + AES-256-GCM vaults + Cipher Playbook." />
   <meta name="twitter:image" content="./assets/og-preview.png" />
 
   <style>
     :root {
-      --bg: #08090d;
-      --bg-2: #101218;
-      --glass: rgba(255, 255, 255, 0.045);
-      --glass-border: rgba(255, 255, 255, 0.11);
-      --ink: #f5f3ef;
-      --muted: #9f9b93;
+      color-scheme: dark;
+      --bg: #07080b;
+      --bg-elev: #0e1016;
+      --surface-1: rgba(255, 255, 255, 0.04);
+      --surface-2: rgba(255, 255, 255, 0.07);
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --ink-1: #f5f3ef;
+      --ink-2: #a5a198;
+      --ink-3: #6c6963;
       --accent: #d6ab5c;
-      --accent-soft: #e9c98a;
+      --accent-soft: #ebd096;
       --accent-wash: rgba(214, 171, 92, 0.12);
+      --accent-line: rgba(214, 171, 92, 0.34);
       --terracotta: #d47949;
       --sage: #67ae88;
-      --radius: 22px;
+      --sage-wash: rgba(103, 174, 136, 0.13);
+      --crimson: #d86c6c;
+      --crimson-wash: rgba(216, 108, 108, 0.13);
+      --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Hiragino Sans", "Apple SD Gothic Neo", "Noto Sans SC", sans-serif;
+      --radius-lg: 26px;
+      --radius-md: 18px;
+      --radius-sm: 12px;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; color-scheme: dark; }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Hiragino Sans", "Apple SD Gothic Neo", sans-serif;
+      font-family: var(--sans);
       background:
-        radial-gradient(920px 520px at 18% -6%, rgba(214, 171, 92, 0.16), transparent 62%),
-        radial-gradient(760px 460px at 88% 14%, rgba(212, 121, 73, 0.12), transparent 58%),
-        radial-gradient(640px 420px at 50% 96%, rgba(58, 76, 108, 0.16), transparent 60%),
+        radial-gradient(960px 540px at 14% -4%, rgba(214, 171, 92, 0.14), transparent 62%),
+        radial-gradient(760px 480px at 88% 12%, rgba(212, 121, 73, 0.10), transparent 58%),
+        radial-gradient(840px 520px at 50% 52%, rgba(40, 59, 94, 0.14), transparent 65%),
         var(--bg);
-      color: var(--ink);
-      line-height: 1.65;
+      color: var(--ink-1);
+      line-height: 1.68;
       -webkit-font-smoothing: antialiased;
+      overflow-x: clip;
     }
     a { color: inherit; }
-    .wrap { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
-
-    /* Nav */
-    .nav {
-      position: sticky; top: 0; z-index: 40;
-      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
-      background: rgba(8, 9, 13, 0.78);
-      border-bottom: 1px solid rgba(255,255,255,0.07);
-    }
-    .nav-in { display: flex; align-items: center; justify-content: space-between; height: 68px; gap: 16px; }
-    .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; font-weight: 700; font-size: 18px; letter-spacing: -0.02em; }
-    .brand img { width: 36px; height: 36px; border-radius: 9px; box-shadow: 0 6px 18px rgba(0,0,0,0.45); }
-    .nav-links { display: flex; gap: 26px; font-size: 14px; color: var(--muted); }
-    .nav-links a { text-decoration: none; transition: color .15s; }
-    .nav-links a:hover { color: var(--ink); }
-    .nav-right { display: flex; align-items: center; gap: 10px; }
-    .pill-btn {
-      padding: 7px 14px; border-radius: 999px; font-size: 13px; font-weight: 600;
-      border: 1px solid var(--glass-border); background: var(--glass); color: var(--ink);
-      cursor: pointer; transition: all .15s;
-    }
-    .pill-btn:hover { background: rgba(255,255,255,0.1); border-color: rgba(214,171,92,0.45); }
-    .cta-btn {
-      display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px; border-radius: 999px;
-      background: linear-gradient(135deg, #e5be74, #c99646); color: #090a0d !important;
-      font-weight: 700; font-size: 14px; text-decoration: none; transition: transform .15s, box-shadow .15s;
-    }
-    .cta-btn:hover { transform: translateY(-1px); box-shadow: 0 10px 28px rgba(214,171,92,0.28); }
-    .ghost-btn {
-      display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px; border-radius: 999px;
-      border: 1px solid var(--glass-border); background: var(--glass); color: var(--ink);
-      font-weight: 600; font-size: 14px; text-decoration: none;
+    button { font-family: inherit; }
+    code {
+      font-family: var(--mono);
+      font-size: 0.9em;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--accent-soft);
     }
 
-    /* Hero */
-    .hero { padding: 86px 0 48px; text-align: center; }
-    .eyebrow {
-      display: inline-flex; align-items: center; gap: 8px;
-      padding: 6px 14px; border-radius: 999px; font-size: 12px; font-weight: 600;
-      letter-spacing: 0.08em; text-transform: uppercase;
-      color: var(--accent-soft); background: var(--accent-wash);
-      border: 1px solid rgba(214,171,92,0.28); margin-bottom: 22px;
+    /* Scroll-driven reading progress bar (progressive enhancement per modern-web-guidance motion) */
+    .scroll-progress {
+      position: fixed;
+      inset: 0 0 auto 0;
+      height: 2px;
+      z-index: 60;
+      background: linear-gradient(90deg, var(--terracotta), var(--accent), var(--accent-soft));
+      transform-origin: 0 50%;
+      transform: scaleX(0);
+      pointer-events: none;
     }
-    h1 {
-      font-size: clamp(36px, 6vw, 62px); line-height: 1.1; font-weight: 700;
-      letter-spacing: -0.03em; margin-bottom: 20px;
+    @supports (animation-timeline: scroll()) {
+      @media (prefers-reduced-motion: no-preference) {
+        .scroll-progress {
+          animation: progress-grow linear both;
+          animation-timeline: scroll(root block);
+        }
+      }
     }
-    .grad {
-      background: linear-gradient(135deg, #f8f5ef 20%, #e7c582 85%);
-      -webkit-background-clip: text; background-clip: text; color: transparent;
+    @keyframes progress-grow {
+      from { transform: scaleX(0); }
+      to { transform: scaleX(1); }
     }
-    .hero-sub {
-      max-width: 680px; margin: 0 auto 30px; font-size: 17px; color: var(--muted);
-    }
-    .hero-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; margin-bottom: 44px; }
-    .showcase-frame {
-      border-radius: 26px; overflow: hidden;
-      border: 1px solid var(--glass-border); background: rgba(255,255,255,0.03);
-      box-shadow: 0 28px 80px rgba(0,0,0,0.55);
-    }
-    .showcase-frame img { display: block; width: 100%; height: auto; }
 
-    /* Sections */
-    section { padding: 68px 0; }
-    .sec-head { text-align: center; max-width: 680px; margin: 0 auto 42px; }
-    .sec-head h2 { font-size: clamp(26px, 4vw, 38px); letter-spacing: -0.025em; margin-bottom: 12px; }
-    .sec-head p { color: var(--muted); font-size: 15.5px; }
+    .wrap { max-width: 1140px; margin: 0 auto; padding: 0 24px; }
 
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 18px; }
-    .card {
-      background: var(--glass); border: 1px solid var(--glass-border);
-      border-radius: var(--radius); padding: 26px;
-      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-    }
-    .card-tag {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 11px; letter-spacing: 0.1em; color: var(--accent-soft);
-      text-transform: uppercase; margin-bottom: 10px;
-    }
-    .card h3 { font-size: 18px; margin-bottom: 8px; letter-spacing: -0.01em; }
-    .card p { font-size: 14px; color: var(--muted); }
-
-    /* Pricing */
-    .pricing-card {
-      max-width: 720px; margin: 0 auto;
-      background: linear-gradient(180deg, rgba(214,171,92,0.09), rgba(255,255,255,0.03));
-      border: 1px solid rgba(214,171,92,0.28); border-radius: 26px; padding: 34px;
-    }
-    .price-row { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 14px; margin-bottom: 22px; }
-    .price { font-size: 42px; font-weight: 700; letter-spacing: -0.03em; }
-    .badge-life {
-      padding: 6px 14px; border-radius: 999px; font-size: 12px; font-weight: 600;
-      color: var(--accent-soft); background: var(--accent-wash); border: 1px solid rgba(214,171,92,0.32);
-    }
-    .matrix { border-top: 1px solid rgba(255,255,255,0.08); margin-bottom: 22px; }
-    .m-row {
-      display: grid; grid-template-columns: 1fr 90px 110px; gap: 12px; align-items: center;
-      padding: 13px 0; border-bottom: 1px solid rgba(255,255,255,0.07); font-size: 14px;
-    }
-    .m-free { text-align: center; color: var(--muted); }
-    .m-pro { text-align: right; color: var(--accent-soft); font-weight: 600; }
-
-    /* FAQ / Support */
-    .faq { max-width: 780px; margin: 0 auto; display: grid; gap: 14px; }
-    .faq .card h3 { font-size: 16px; }
-
-    footer {
-      border-top: 1px solid rgba(255,255,255,0.08);
-      padding: 36px 0 56px; color: var(--muted); font-size: 13.5px;
-    }
-    .foot-in { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 16px; align-items: center; }
-    .foot-links { display: flex; gap: 20px; }
-    .foot-links a { text-decoration: none; }
-    .foot-links a:hover { color: var(--ink); }
-
+    /* Bilingual toggle helpers */
     [data-lang="zh"] { display: none; }
     html.lang-zh [data-lang="en"] { display: none; }
     html.lang-zh [data-lang="zh"] { display: initial; }
-    html.lang-zh .block-zh { display: block; }
     .block-zh { display: none; }
+    html.lang-zh .block-zh { display: block; }
     html.lang-zh .block-en { display: none; }
 
+    /* Sticky Glass Navigation */
+    .nav {
+      position: sticky; top: 0; z-index: 50;
+      backdrop-filter: blur(22px) saturate(140%);
+      -webkit-backdrop-filter: blur(22px) saturate(140%);
+      background: rgba(7, 8, 11, 0.82);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .nav-in { display: flex; align-items: center; justify-content: space-between; height: 68px; gap: 16px; }
+    .brand { display: flex; align-items: center; gap: 11px; text-decoration: none; font-weight: 700; font-size: 17px; letter-spacing: -0.02em; }
+    .brand img { width: 34px; height: 34px; border-radius: 9px; box-shadow: 0 6px 18px rgba(0,0,0,0.45); }
+    .brand-sub { font-size: 11px; font-family: var(--mono); color: var(--accent-soft); letter-spacing: 0.14em; font-weight: 600; opacity: 0.85; }
+    .nav-links { display: flex; gap: 22px; font-size: 13.5px; color: var(--ink-2); }
+    .nav-links a { text-decoration: none; transition: color 0.15s; white-space: nowrap; }
+    .nav-links a:hover { color: var(--ink-1); }
+    .nav-right { display: flex; align-items: center; gap: 10px; }
+    .pill-btn {
+      padding: 7px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+      border: 1px solid var(--border-strong); background: var(--surface-1); color: var(--ink-1);
+      cursor: pointer; transition: background-color 0.15s, border-color 0.15s;
+    }
+    .pill-btn:hover { background: var(--surface-2); border-color: var(--accent-line); }
+    .cta-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 10px 20px; border-radius: 999px;
+      background: linear-gradient(135deg, #ebd096, #c89443); color: #090a0d !important;
+      font-weight: 700; font-size: 13.5px; text-decoration: none; border: none; cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .cta-btn:hover { box-shadow: 0 10px 30px rgba(214, 171, 92, 0.28); }
+    @media (prefers-reduced-motion: no-preference) {
+      .cta-btn:hover { transform: translateY(-1px); }
+    }
+    .ghost-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 10px 20px; border-radius: 999px;
+      border: 1px solid var(--border-strong); background: var(--surface-1); color: var(--ink-1);
+      font-weight: 600; font-size: 13.5px; text-decoration: none; cursor: pointer;
+      transition: background-color 0.15s, border-color 0.15s;
+    }
+    .ghost-btn:hover { background: var(--surface-2); border-color: var(--accent-line); }
+
+    /* Hero */
+    .hero { padding: 78px 0 46px; text-align: center; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 14px; border-radius: 999px; font-size: 11.5px; font-weight: 600;
+      letter-spacing: 0.1em; text-transform: uppercase; font-family: var(--mono);
+      color: var(--accent-soft); background: var(--accent-wash);
+      border: 1px solid var(--accent-line); margin-bottom: 22px;
+    }
+    h1 {
+      font-size: clamp(36px, 6vw, 66px); line-height: 1.08; font-weight: 750;
+      letter-spacing: -0.032em; margin-bottom: 20px;
+    }
+    .grad {
+      background: linear-gradient(135deg, #fbf9f5 18%, #e9c98a 82%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .hero-sub {
+      max-width: 720px; margin: 0 auto 28px; font-size: 17px; color: var(--ink-2);
+    }
+    .hero-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; margin-bottom: 38px; }
+
+    /* Interactive Mini Blind-Retrieval Simulator in Hero */
+    .hero-sim {
+      max-width: 780px; margin: 0 auto 44px; text-align: left;
+      border-radius: var(--radius-lg); padding: 22px 24px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.055), rgba(255,255,255,0.025));
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5);
+    }
+    .sim-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .sim-label {
+      font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em;
+      color: var(--accent-soft); text-transform: uppercase; font-weight: 600;
+    }
+    .sim-presets { display: flex; gap: 8px; flex-wrap: wrap; }
+    .sim-chip {
+      padding: 4px 11px; border-radius: 999px; font-size: 12px; font-family: var(--mono);
+      background: rgba(255,255,255,0.06); border: 1px solid var(--border-subtle); color: var(--ink-2);
+      cursor: pointer; transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+    }
+    .sim-chip:hover { background: var(--accent-wash); color: var(--accent-soft); border-color: var(--accent-line); }
+    .sim-input-row {
+      display: flex; align-items: center; gap: 10px;
+      padding: 6px 6px 6px 16px; border-radius: 999px;
+      background: rgba(0, 0, 0, 0.45); border: 1px solid var(--accent-line);
+      margin-bottom: 14px;
+    }
+    .sim-input-row span.prompt { color: var(--accent); font-family: var(--mono); font-size: 18px; }
+    .sim-input-row input {
+      flex: 1; background: transparent; border: none; outline: none;
+      color: var(--ink-1); font-family: var(--mono); font-size: 15px; min-width: 0;
+    }
+    .sim-go {
+      padding: 9px 18px; border-radius: 999px; border: none; cursor: pointer;
+      background: var(--ink-1); color: #07080b; font-weight: 700; font-size: 13px;
+    }
+    .sim-output {
+      padding: 15px 18px; border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border-subtle);
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+    }
+    .sim-coord {
+      font-family: var(--mono); font-size: 11px; padding: 3px 9px; border-radius: 999px;
+      background: var(--accent-wash); color: var(--accent-soft); border: 1px solid var(--accent-line);
+      white-space: nowrap;
+    }
+    .sim-files { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 8px; }
+    .sim-file {
+      font-size: 12px; padding: 4px 10px; border-radius: 8px;
+      background: rgba(255,255,255,0.06); border: 1px solid var(--border-subtle); color: var(--ink-1);
+    }
+
+    .showcase-frame {
+      border-radius: 26px; overflow: hidden;
+      border: 1px solid var(--border-strong); background: rgba(255,255,255,0.02);
+      box-shadow: 0 32px 90px rgba(0, 0, 0, 0.6);
+    }
+    .showcase-frame img { display: block; width: 100%; height: auto; }
+
+    /* Section Headings */
+    section { padding: 84px 0; }
+    .sec-divider { border-top: 1px solid var(--border-subtle); }
+    .sec-head { max-width: 760px; margin: 0 auto 52px; text-align: center; }
+    .sec-kicker {
+      font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.16em;
+      text-transform: uppercase; color: var(--accent-soft); margin-bottom: 12px; font-weight: 600;
+    }
+    .sec-head h2 {
+      font-size: clamp(28px, 4.2vw, 44px); line-height: 1.15;
+      letter-spacing: -0.028em; margin-bottom: 14px;
+    }
+    .sec-head p { color: var(--ink-2); font-size: 16px; }
+
+    /* Dedicated Pain-Point Deep-Dive Editorial Chapters */
+    .pain-stack { display: flex; flex-direction: column; gap: 36px; }
+    .pain-chapter {
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+      gap: 32px;
+      align-items: center;
+      padding: 36px;
+      border-radius: var(--radius-lg);
+      background: linear-gradient(160deg, rgba(255,255,255,0.045), rgba(255,255,255,0.018));
+      border: 1px solid var(--border-subtle);
+      position: relative;
+    }
+    .pain-chapter.reverse { grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr); }
+    .pain-chapter.reverse .pain-copy { order: 2; }
+    .pain-chapter.reverse .pain-visual { order: 1; }
+
+    .pain-num {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; font-weight: 700;
+      padding: 5px 11px; border-radius: 999px; margin-bottom: 16px;
+      background: var(--crimson-wash); color: var(--crimson); border: 1px solid rgba(216,108,108,0.28);
+    }
+    .pain-copy h3 {
+      font-size: clamp(22px, 2.8vw, 30px); line-height: 1.24; letter-spacing: -0.02em; margin-bottom: 14px;
+    }
+    .pain-story {
+      color: var(--ink-2); font-size: 14.8px; margin-bottom: 18px;
+    }
+    .pain-contrast {
+      display: grid; gap: 12px;
+    }
+    .box-bad, .box-good {
+      padding: 14px 16px; border-radius: var(--radius-sm); font-size: 13.8px; line-height: 1.62;
+    }
+    .box-bad {
+      background: rgba(216, 108, 108, 0.08);
+      border: 1px solid rgba(216, 108, 108, 0.22);
+      color: #e9c2c2;
+    }
+    .box-good {
+      background: rgba(103, 174, 136, 0.09);
+      border: 1px solid rgba(103, 174, 136, 0.26);
+      color: #d7efe2;
+    }
+    .box-label {
+      display: block; font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.12em;
+      text-transform: uppercase; font-weight: 700; margin-bottom: 4px;
+    }
+    .box-bad .box-label { color: var(--crimson); }
+    .box-good .box-label { color: var(--sage); }
+
+    /* Visual Diagram Panels inside Pain Chapters */
+    .pain-visual {
+      border-radius: 22px; padding: 24px;
+      background: rgba(5, 6, 9, 0.72);
+      border: 1px solid var(--border-strong);
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    .vis-head {
+      display: flex; align-items: center; justify-content: space-between;
+      font-family: var(--mono); font-size: 11px; color: var(--ink-3); letter-spacing: 0.1em;
+      padding-bottom: 10px; border-bottom: 1px solid var(--border-subtle);
+    }
+    .vis-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 11px 13px; border-radius: 12px;
+      background: rgba(255,255,255,0.035); border: 1px solid var(--border-subtle);
+      font-size: 13px;
+    }
+    .vis-row.danger { border-color: rgba(216,108,108,0.34); background: rgba(216,108,108,0.08); }
+    .vis-row.safe { border-color: rgba(103,174,136,0.32); background: rgba(103,174,136,0.08); }
+    .vis-row.gold { border-color: var(--accent-line); background: var(--accent-wash); }
+    .vis-badge {
+      font-family: var(--mono); font-size: 10.5px; padding: 3px 8px; border-radius: 999px; font-weight: 600;
+      white-space: nowrap;
+    }
+    .vis-badge.red { background: var(--crimson-wash); color: var(--crimson); }
+    .vis-badge.green { background: var(--sage-wash); color: var(--sage); }
+    .vis-badge.gold { background: var(--accent-wash); color: var(--accent-soft); }
+    .flow-arrow { text-align: center; color: var(--accent); font-family: var(--mono); font-size: 12px; }
+
+    /* Cipher Playbook Section (Tabs per modern-web-guidance) */
+    .playbook-shell {
+      border-radius: var(--radius-lg);
+      background: linear-gradient(180deg, rgba(214, 171, 92, 0.06), rgba(255, 255, 255, 0.02));
+      border: 1px solid var(--border-strong);
+      padding: 32px;
+    }
+    .tablist {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scroll-snap-type: inline proximity;
+      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: 26px;
+      scrollbar-width: none;
+    }
+    .tablist::-webkit-scrollbar { display: none; }
+    .tab-btn {
+      position: relative;
+      flex: none;
+      scroll-snap-align: start;
+      background: transparent;
+      border: none;
+      color: var(--ink-2);
+      padding: 12px 18px 14px;
+      font-size: 14.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.15s;
+    }
+    .tab-btn:hover { color: var(--ink-1); }
+    .tab-btn[aria-selected="true"] {
+      color: var(--accent-soft);
+    }
+    /* Non-color border indicator per WCAG 1.4.1 & modern-web-guidance tabs */
+    .tab-btn[aria-selected="true"]::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      border-block-end: 3px solid var(--accent);
+    }
+
+    /* No padding/background on [role=tabpanel] itself (required for hidden="until-found") */
+    .tabpanel-inner {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 18px;
+    }
+    .meme-card {
+      border-radius: var(--radius-md); padding: 22px;
+      background: rgba(10, 12, 18, 0.78);
+      border: 1px solid var(--border-subtle);
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .meme-card:hover { border-color: var(--accent-line); }
+    .meme-tag {
+      display: inline-flex; align-items: center; gap: 6px; align-self: flex-start;
+      font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.08em;
+      padding: 3px 9px; border-radius: 999px;
+      background: var(--accent-wash); color: var(--accent-soft); border: 1px solid var(--accent-line);
+    }
+    .meme-card h3 { font-size: 18px; line-height: 1.3; letter-spacing: -0.015em; }
+    .meme-card p { font-size: 13.8px; color: var(--ink-2); }
+    .cipher-examples {
+      display: flex; flex-direction: column; gap: 7px;
+      padding: 12px 14px; border-radius: 12px;
+      background: rgba(255, 255, 255, 0.035); border: 1px solid var(--border-subtle);
+      font-family: var(--mono); font-size: 12.5px;
+    }
+    .cipher-ex-line { display: flex; justify-content: space-between; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .cipher-ex-line .ex-key { color: var(--accent-soft); font-weight: 600; }
+    .cipher-ex-line .ex-desc { color: var(--ink-3); font-family: var(--sans); font-size: 11.5px; }
+    .meme-tip {
+      margin-top: auto; padding-top: 10px; border-top: 1px solid var(--border-subtle);
+      font-size: 12.5px; color: var(--sage);
+    }
+
+    /* Interactive Cipher Formula Playground */
+    .sandbox-card {
+      margin-top: 28px;
+      border-radius: 22px; padding: 26px;
+      background: rgba(7, 8, 12, 0.88);
+      border: 1px solid var(--accent-line);
+    }
+    .sandbox-head {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+      margin-bottom: 18px;
+    }
+    .sandbox-modes {
+      display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px;
+    }
+    .mode-pill {
+      padding: 6px 13px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+      background: rgba(255,255,255,0.05); border: 1px solid var(--border-subtle); color: var(--ink-2);
+      cursor: pointer; transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+    }
+    .mode-pill[aria-pressed="true"] {
+      background: var(--accent-wash); color: var(--accent-soft); border-color: var(--accent-line);
+    }
+    .sandbox-breakdown {
+      margin-top: 10px; font-family: var(--mono); font-size: 12px; color: var(--ink-2);
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+    }
+    .bd-chip {
+      padding: 3px 8px; border-radius: 7px;
+      background: rgba(255,255,255,0.06); border: 1px solid var(--border-subtle); color: var(--ink-1);
+    }
+    .sandbox-grid {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px;
+    }
+    .field label {
+      display: block; font-size: 12px; color: var(--ink-2); margin-bottom: 6px; font-weight: 600;
+    }
+    .field input {
+      width: 100%; padding: 10px 13px; border-radius: 11px;
+      background: rgba(255,255,255,0.05); border: 1px solid var(--border-strong);
+      color: var(--ink-1); font-size: 14px; font-family: var(--mono);
+    }
+    .field input:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
+    .sandbox-result {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px;
+      padding: 16px 18px; border-radius: 14px;
+      background: var(--accent-wash); border: 1px solid var(--accent-line);
+    }
+    .sandbox-phrase {
+      font-family: var(--mono); font-size: 18px; font-weight: 700; color: var(--ink-1); word-break: break-all;
+    }
+    .sandbox-metrics {
+      display: flex; gap: 16px; flex-wrap: wrap; font-family: var(--mono); font-size: 12px;
+    }
+    .metric-pill {
+      padding: 4px 10px; border-radius: 999px; background: rgba(0,0,0,0.45);
+      border: 1px solid var(--border-subtle); color: var(--accent-soft);
+    }
+
+    /* Security Architecture Grid */
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 18px; }
+    .card {
+      background: var(--surface-1); border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md); padding: 26px;
+    }
+    .card-tag {
+      font-family: var(--mono); font-size: 11px; letter-spacing: 0.1em; color: var(--accent-soft);
+      text-transform: uppercase; margin-bottom: 10px; font-weight: 600;
+    }
+    .card h3 { font-size: 18px; margin-bottom: 8px; letter-spacing: -0.015em; }
+    .card p { font-size: 14px; color: var(--ink-2); }
+
+    /* Pricing */
+    .pricing-card {
+      max-width: 760px; margin: 0 auto;
+      background: linear-gradient(180deg, rgba(214,171,92,0.10), rgba(255,255,255,0.025));
+      border: 1px solid var(--accent-line); border-radius: var(--radius-lg); padding: 36px;
+    }
+    .price-row { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 14px; margin-bottom: 24px; }
+    .price { font-size: 46px; font-weight: 750; letter-spacing: -0.03em; font-family: var(--mono); }
+    .badge-life {
+      padding: 6px 14px; border-radius: 999px; font-size: 12px; font-weight: 600; font-family: var(--mono);
+      color: var(--accent-soft); background: var(--accent-wash); border: 1px solid var(--accent-line);
+    }
+    .matrix { border-top: 1px solid var(--border-subtle); margin-bottom: 22px; }
+    .m-row {
+      display: grid; grid-template-columns: 1fr 90px 120px; gap: 12px; align-items: center;
+      padding: 14px 0; border-bottom: 1px solid var(--border-subtle); font-size: 14.5px;
+    }
+    .m-head { font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; color: var(--ink-3); text-transform: uppercase; }
+    .m-free { text-align: center; color: var(--ink-2); }
+    .m-pro { text-align: right; color: var(--accent-soft); font-weight: 600; }
+
+    /* Native Details Accordion (per modern-web-guidance accordion) */
+    .accordion { max-width: 820px; margin: 0 auto; display: grid; gap: 12px; }
+    .accordion details {
+      border-radius: var(--radius-md);
+      background: var(--surface-1);
+      border: 1px solid var(--border-subtle);
+      overflow: hidden;
+    }
+    .accordion details[open] { border-color: var(--accent-line); }
+    .accordion summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 18px 22px;
+      font-size: 15.5px;
+      font-weight: 600;
+      color: var(--ink-1);
+      cursor: pointer;
+    }
+    .accordion summary::-webkit-details-marker { display: none; }
+    .accordion summary::before {
+      content: "";
+      inline-size: 10px;
+      block-size: 10px;
+      flex-shrink: 0;
+      border-inline-end: 2px solid var(--accent);
+      border-block-end: 2px solid var(--accent);
+      rotate: -45deg;
+      translate: 0 -1px;
+    }
+    .accordion details[open] > summary::before {
+      rotate: 45deg;
+      translate: 0 -2px;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .accordion summary::before { transition: rotate 0.2s ease, translate 0.2s ease; }
+    }
+    .accordion details::details-content {
+      interpolate-size: allow-keywords;
+      overflow: clip;
+      contain: layout;
+    }
+    .accordion details:not([open])::details-content { block-size: 0; }
+    @media (prefers-reduced-motion: no-preference) {
+      .accordion details::details-content {
+        transition: block-size, content-visibility, display;
+        transition-duration: 0.28s;
+        transition-timing-function: ease-in-out;
+        transition-behavior: allow-discrete;
+      }
+    }
+    .faq-body {
+      padding: 0 22px 20px 44px;
+      font-size: 14px;
+      color: var(--ink-2);
+      line-height: 1.72;
+    }
+
+    footer {
+      border-top: 1px solid var(--border-subtle);
+      padding: 38px 0 60px; color: var(--ink-3); font-size: 13.5px;
+    }
+    .foot-in { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 16px; align-items: center; }
+    .foot-links { display: flex; gap: 22px; flex-wrap: wrap; }
+    .foot-links a { text-decoration: none; transition: color 0.15s; }
+    .foot-links a:hover { color: var(--ink-1); }
+
+    @media (max-width: 900px) {
+      .pain-chapter, .pain-chapter.reverse {
+        grid-template-columns: 1fr;
+        padding: 26px 22px;
+      }
+      .pain-chapter.reverse .pain-copy,
+      .pain-chapter.reverse .pain-visual { order: initial; }
+      .sandbox-grid { grid-template-columns: 1fr; }
+    }
     @media (max-width: 720px) {
       .nav-links { display: none; }
-      .m-row { grid-template-columns: 1fr 70px 90px; font-size: 13px; }
+      .playbook-shell { padding: 22px 18px; }
+      .pricing-card { padding: 26px 20px; }
+      .m-row { grid-template-columns: 1fr 68px 92px; font-size: 13px; }
     }
   </style>
 </head>
 <body>
+  <div class="scroll-progress" aria-hidden="true"></div>
+
   <header class="nav">
     <div class="wrap nav-in">
       <a class="brand" href="#">
-        <img src="./assets/app-icon.png" alt="DuFeng Icon" />
+        <img src="./assets/app-icon.png" alt="DuFeng 独封" />
         <span>DuFeng</span>
+        <span class="brand-sub"><span data-lang="zh">独封</span><span data-lang="en">VAULT</span></span>
       </a>
-      <nav class="nav-links">
-        <a href="#features"><span data-lang="en">Features</span><span data-lang="zh">核心能力</span></a>
-        <a href="#security"><span data-lang="en">Security</span><span data-lang="zh">安全架构</span></a>
-        <a href="#pricing"><span data-lang="en">Pricing</span><span data-lang="zh">定价</span></a>
-        <a href="#support"><span data-lang="en">Support</span><span data-lang="zh">支持与问答</span></a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#pain-points"><span data-lang="zh">痛点深拆</span><span data-lang="en">Why DuFeng</span></a>
+        <a href="#playbook"><span data-lang="zh">密语锦囊</span><span data-lang="en">Cipher Playbook</span></a>
+        <a href="#security"><span data-lang="zh">安全架构</span><span data-lang="en">Architecture</span></a>
+        <a href="#pricing"><span data-lang="zh">定价</span><span data-lang="en">Pricing</span></a>
+        <a href="#support"><span data-lang="zh">问答</span><span data-lang="en">FAQ</span></a>
       </nav>
       <div class="nav-right">
-        <button class="pill-btn" id="langToggle" type="button">中文</button>
-        <a class="cta-btn" href="#pricing"><span data-lang="en">Get iOS App</span><span data-lang="zh">获取 iOS 版</span></a>
+        <button class="pill-btn" id="langToggle" type="button">EN</button>
+        <a class="cta-btn" href="https://apps.apple.com/hk/app/dufeng/id6843372025" target="_blank" rel="noopener noreferrer"><span data-lang="zh">获取 App</span><span data-lang="en">Get App</span></a>
       </div>
     </div>
   </header>
 
   <main class="wrap">
+    <!-- HERO -->
     <section class="hero">
       <div class="eyebrow">
-        <span data-lang="en">Zero Master Password · Zero Cloud · iOS 26 Liquid Glass</span>
-        <span data-lang="zh">无主密码 · 零云端 · iOS 26 液态玻璃</span>
+        <span data-lang="zh">无主密码 · 零云端 · 零元数据盲检 · iOS &amp; Android</span>
+        <span data-lang="en">Zero Master Password · Zero Cloud · Blind Retrieval · iOS &amp; Android</span>
       </div>
       <h1 class="grad">
-        <span data-lang="en">One Cipher. One World.<br/>Zero Trace Left Behind.</span>
         <span data-lang="zh">一密一世界。<br/>无主密，无痕迹。</span>
+        <span data-lang="en">One Cipher. One World.<br/>Zero Trace Left Behind.</span>
       </h1>
       <p class="hero-sub">
-        <span data-lang="en">DuFeng derives a completely isolated local AES-256-GCM vault from every passphrase you type — no login, no vault list, no cloud servers. Built with 48 MiB Argon2id, immutable version chains, zero-roll camera, and double-encrypted DFC2 cross-device sync.</span>
-        <span data-lang="zh">每个密语都在本地独立派生一座专属 AES-256-GCM 加密空间——没有登录、没有空间目录、没有任何云端服务器。内置 48 MiB Argon2id、不可变版本链、不进相册直拍相机与 DFC2 双层加密跨端备份。</span>
+        <span data-lang="zh">没有账号登录，没有空间目录，没有找回密码，也没有云端服务器。你敲下的每一句密语，都在本机实时派生一座完全隔离的 AES-256-GCM 加密空间——甚至无法从磁盘证明还存在第二个空间。</span>
+        <span data-lang="en">No account. No vault directory. No cloud server. Every passphrase you type derives an isolated local AES-256-GCM space on the fly — leaving zero proof on disk that any other space exists.</span>
       </p>
       <div class="hero-actions">
-        <a class="cta-btn" href="#pricing"><span data-lang="en">Download on the App Store</span><span data-lang="zh">前往 App Store 下载</span></a>
-        <a class="ghost-btn" href="#security"><span data-lang="en">Read Crypto Spec</span><span data-lang="zh">查看加密架构</span></a>
+        <a class="cta-btn" href="https://apps.apple.com/hk/app/dufeng/id6843372025" target="_blank" rel="noopener noreferrer"><span data-lang="zh">前往 App Store 下载</span><span data-lang="en">Download on the App Store</span></a>
+        <a class="ghost-btn" href="#playbook"><span data-lang="zh">解锁《密语锦囊》玩法集</span><span data-lang="en">Explore Cipher Playbook</span></a>
+      </div>
+
+      <!-- Interactive Blind-Retrieval Live Demo -->
+      <div class="hero-sim">
+        <div class="sim-top">
+          <div class="sim-label">
+            <span data-lang="zh">✦ 3 秒体感「无主密盲检」：点选示例或随便输一句话试试</span>
+            <span data-lang="en">✦ 3-Second Blind Retrieval Demo: click a preset or type anything</span>
+          </div>
+          <div class="sim-presets">
+            <button type="button" class="sim-chip" data-demo="daily">daily</button>
+            <button type="button" class="sim-chip" data-demo="4200480054">4200480054</button>
+            <button type="button" class="sim-chip" data-demo="No402#milo_photo">No402#milo_photo</button>
+            <button type="button" class="sim-chip" data-demo="random-wrong-key">wrong?</button>
+          </div>
+        </div>
+        <div class="sim-input-row">
+          <span class="prompt" aria-hidden="true">›</span>
+          <input id="simInput" type="text" value="daily" autocomplete="off" spellcheck="false" aria-label="Demo cipher input" />
+          <button type="button" class="sim-go" id="simGo">
+            <span data-lang="zh">唤醒空间 →</span><span data-lang="en">Derive →</span>
+          </button>
+        </div>
+        <div class="sim-output" id="simOutput" aria-live="polite"></div>
       </div>
 
       <div class="showcase-frame">
-        <img class="block-en" src="./assets/showcase-grid.png" alt="DuFeng iOS Showcase" />
-        <img class="block-zh" src="./assets/showcase-grid-zh.png" alt="DuFeng 独封界面预览" />
+        <img class="block-zh" src="./assets/showcase-grid-zh.png" alt="DuFeng 独封中文实机界面总览" />
+        <img class="block-en" src="./assets/showcase-grid.png" alt="DuFeng iOS Product Showcase" />
       </div>
     </section>
 
-    <section id="features">
+    <!-- 5 DEDICATED PAIN-POINT DEEP-DIVE CHAPTERS -->
+    <section id="pain-points" class="sec-divider">
       <div class="sec-head">
+        <div class="sec-kicker">
+          <span data-lang="zh">01 — 05 · 为什么传统隐私保险箱全都防不住</span>
+          <span data-lang="en">01 — 05 · WHY TRADITIONAL VAULTS FAIL AT THE ROOT</span>
+        </div>
         <h2>
-          <span data-lang="en">Built Like a Precision Optical Instrument</span>
-          <span data-lang="zh">如精密光学仪器般纯粹与克制</span>
+          <span data-lang="zh">五个被忽视的隐私死穴，<br/>我们逐一从底层彻底拔除。</span>
+          <span data-lang="en">Five fatal flaws in privacy apps —<br/>dismantled one by one.</span>
         </h2>
         <p>
-          <span data-lang="en">Every interaction is designed for calm privacy, instant retrieval, and zero plaintext residue on disk.</span>
-          <span data-lang="zh">每一处交互都围绕极简静默、纯内存预览与零明文磁盘残留而打磨。</span>
+          <span data-lang="zh">隐私崩溃很少来自“黑客攻破 AES-256”，而是源于糟糕的产品架构：主密码连坐、相册残留、云端托管、简陋体验与订阅绑架。</span>
+          <span data-lang="en">Privacy rarely fails because someone broke AES-256. It fails because of master keys, camera-roll leaks, cloud sync, clunky UX, and subscription ransom.</span>
         </p>
       </div>
 
-      <div class="grid-3">
-        <div class="card">
-          <div class="card-tag">01 · BLIND RETRIEVAL</div>
-          <h3><span data-lang="en">Plausible Deniability by Design</span><span data-lang="zh">天生可否认盲检机制</span></h3>
-          <p><span data-lang="en">No space counter or file directory exists. Unused passphrases silently open an empty space with zero error clues.</span><span data-lang="zh">从不暴露空间数量与文件列表。输入未使用的密语仅静默打开空白空间，无任何报错提示。</span></p>
+      <div class="pain-stack">
+        <!-- PAIN POINT 01 -->
+        <article class="pain-chapter">
+          <div class="pain-copy">
+            <span class="pain-num">PAIN 01 · <span data-lang="zh">主密码连坐危机</span><span data-lang="en">MASTER KEY COLLAPSE</span></span>
+            <h3>
+              <span data-lang="zh">一把主密码，一秒全裸奔。<br/>甚至「文件夹数量」本身都在出卖你。</span>
+              <span data-lang="en">One master password exposes everything in one second.</span>
+            </h3>
+            <p class="pain-story">
+              <span data-lang="zh">传统隐私相册和加密记事本几乎都有同一个死穴：一把主密码解锁一个可见的目录树。只要遇到伴侣突发查手机、朋友借手机被肩窥、过安检/海关被要求配合解锁，哪怕你只交出一次密码，所有隐藏相册、情绪日记、私人合同就会瞬间连坐曝光。就算做了“假密码”，不少软件也会在设置里留下痕迹或暴露“还有隐藏空间”。</span>
+              <span data-lang="en">Almost every vault app shares one fatal flaw: a single master password unlocking a visible tree of folders. The moment you're pressured to unlock your phone — or someone glances over your shoulder — every private photo, journal, and contract is exposed at once.</span>
+            </p>
+            <div class="pain-contrast">
+              <div class="box-bad">
+                <span class="box-label"><span data-lang="zh">✕ 传统隐私保险箱</span><span data-lang="en">✕ Traditional Vault Apps</span></span>
+                <span data-lang="zh">1 把主密码 → 解锁整个目录（私密相册 128 张、日记 42 篇、财务 9 份），交出密码即全部沦陷；输错还弹“密码错误”，明确告诉对方这里有货。</span>
+                <span data-lang="en">1 master key → reveals your entire folder list &amp; counts. Wrong passcodes show "Incorrect Password", confirming hidden data exists.</span>
+              </div>
+              <div class="box-good">
+                <span class="box-label"><span data-lang="zh">✓ DuFeng 独封的破局：零元数据盲检</span><span data-lang="en">✓ DuFeng: Zero-Metadata Blind Retrieval</span></span>
+                <span data-lang="zh">彻底取消主密码与空间目录！所有密文块扁平混存且仅以哈希命名。输入日常密语进「明箱」（装正经报销发票和 PDF），输入私密密语进「暗箱」，输错任何字符都只静默打开空白空间——既不报错，也无法证明还存在第二个空间。</span>
+                <span data-lang="en">Zero master key, zero vault list. All encrypted blocks sit flat on disk named strictly by SHA-256. Enter your everyday decoy cipher for boring receipts; enter your real cipher for private assets; any wrong cipher silently opens an empty room.</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="pain-visual" aria-label="Master password vs blind retrieval comparison">
+            <div class="vis-head">
+              <span><span data-lang="zh">场景对比：突发配合解锁手机</span><span data-lang="en">SCENARIO: COERCED UNLOCK</span></span>
+              <span>ZERO DIRECTORY</span>
+            </div>
+            <div class="vis-row danger">
+              <div>
+                <strong><span data-lang="zh">传统保险箱：输入主密码</span><span data-lang="en">Legacy Vault: Master Password</span></strong><br/>
+                <span style="color:var(--ink-2);font-size:12px;"><span data-lang="zh">暴露全部目录：私密相册 (128) · 日记 (42) · 合同 (9)</span><span data-lang="en">Exposes all folders: Private (128) · Diary (42) · Docs (9)</span></span>
+              </div>
+              <span class="vis-badge red"><span data-lang="zh">全盘沦陷</span><span data-lang="en">EXPOSED</span></span>
+            </div>
+            <div class="vis-row gold">
+              <div>
+                <strong><code>daily</code> → <span data-lang="zh">日常明箱</span><span data-lang="en">Everyday Decoy</span></strong><br/>
+                <span style="color:var(--ink-2);font-size:12px;"><span data-lang="zh">差旅发票.pdf · 家电保修卡.jpg · 装修合同.pdf</span><span data-lang="en">Receipts_2026.pdf · Warranty.jpg · Itinerary.pdf</span></span>
+              </div>
+              <span class="vis-badge gold"><span data-lang="zh">合情合理</span><span data-lang="en">PLAUSIBLE</span></span>
+            </div>
+            <div class="vis-row safe">
+              <div>
+                <strong><code>No402#milo_core</code> → <span data-lang="zh">真正暗箱</span><span data-lang="en">True Private Space</span></strong><br/>
+                <span style="color:var(--ink-2);font-size:12px;"><span data-lang="zh">仅该密语经 48 MiB Argon2id 解得 · 外界无法证伪其存在</span><span data-lang="en">Mathematically invisible without its exact cipher</span></span>
+              </div>
+              <span class="vis-badge green"><span data-lang="zh">绝对隔离</span><span data-lang="en">ISOLATED</span></span>
+            </div>
+            <div class="vis-row">
+              <div>
+                <strong><code>anything_else</code> → <span data-lang="zh">静默空白空间</span><span data-lang="en">Silent Empty Space</span></strong><br/>
+                <span style="color:var(--ink-2);font-size:12px;"><span data-lang="zh">零报错提示 · 连续试探强制 1s→2s→4s→8s→24s 冷却</span><span data-lang="en">No error clues · Mandatory 1s→2s→4s→8s→24s backoff</span></span>
+              </div>
+              <span class="vis-badge green">0 LEAK</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- PAIN POINT 02 -->
+        <article class="pain-chapter reverse">
+          <div class="pain-copy">
+            <span class="pain-num">PAIN 02 · <span data-lang="zh">相册残留与云端泄露</span><span data-lang="en">GALLERY &amp; CLOUD RESIDUE</span></span>
+            <h3>
+              <span data-lang="zh">以为删了原图就安全？<br/>「最近删除」、iCloud 与 GPS 坐标早就留了底。</span>
+              <span data-lang="en">Deleting from Photos isn't enough — Recently Deleted, iCloud &amp; GPS EXIF still leak.</span>
+            </h3>
+            <p class="pain-story">
+              <span data-lang="zh">绝大多数隐私工具要求你“先用系统相机拍，再导入 App，再手动删系统相册”。你忘了清「最近删除」就会静静躺 30 天；系统相册自动同步 iCloud 瞬间传遍 iPad 和 Mac；照片自带的 EXIF 元数据还精确记录着拍摄经纬度与设备型号。更可怕的是，某些带“云端加密”的 App 一旦服务器遭入侵或账号被盗，一切荡然无存。</span>
+              <span data-lang="en">Most vaults make you shoot with the stock camera, import, and manually delete — leaving copies in Recently Deleted for 30 days, synced to iCloud across devices, and stamped with GPS coordinates in EXIF headers.</span>
+            </p>
+            <div class="pain-contrast">
+              <div class="box-bad">
+                <span class="box-label"><span data-lang="zh">✕ 传统流程的 4 处明文泄漏点</span><span data-lang="en">✕ 4 Plaintext Leak Points</span></span>
+                <span data-lang="zh">系统相册原图 → 最近删除保留 30 天 → iCloud/云盘自动同步 → 磁盘缩略图缓存 &amp; 经纬度 EXIF 裸奔。</span>
+                <span data-lang="en">Camera Roll → 30-day Recently Deleted → iCloud Auto-Sync → Thumbnail Disk Cache &amp; GPS EXIF.</span>
+              </div>
+              <div class="box-good">
+                <span class="box-label"><span data-lang="zh">✓ DuFeng 独封的破局：直入内存 · 零磁盘缓存</span><span data-lang="en">✓ DuFeng: Direct-to-RAM Camera &amp; Zero Disk Cache</span></span>
+                <span data-lang="zh">100% 本地离线、零云端服务器。内置安全相机快门按下直接写入易失内存，自动剥除全部 EXIF/GPS 后瞬时用 AES-256-GCM 封存，全程 0 字节经过系统相册；查看照片、4K 视频与 PDF 全部纯内存硬解，切后台瞬间覆写清零密钥与缩略图并拉起硬件隐私遮幕。</span>
+                <span data-lang="en">100% offline with zero servers. Our built-in camera shoots straight into volatile RAM, strips every byte of EXIF/GPS, and seals with AES-256-GCM — never touching Photos. All previews render purely in RAM and zeroize the instant you background the app.</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="pain-visual">
+            <div class="vis-head">
+              <span><span data-lang="zh">DuFeng 零痕采集管线</span><span data-lang="en">ZERO-ROLL CAPTURE PIPELINE</span></span>
+              <span>0 DISK CACHE</span>
+            </div>
+            <div class="vis-row gold">
+              <span><span data-lang="zh">📷 相机快门 / 录像直采</span><span data-lang="en">📷 Direct Camera / Video Sensor</span></span>
+              <span class="vis-badge gold">RAM ONLY</span>
+            </div>
+            <div class="flow-arrow">↓ <span data-lang="zh">自动剥除 EXIF / GPS / 设备指纹</span><span data-lang="en">Strip EXIF / GPS / Device Fingerprint</span></div>
+            <div class="vis-row safe">
+              <span><span data-lang="zh">🔐 256 KiB 分块 AES-256-GCM 瞬时封存</span><span data-lang="en">🔐 256 KiB Chunked AES-256-GCM Seal</span></span>
+              <span class="vis-badge green">.dfblk</span>
+            </div>
+            <div class="flow-arrow">✕ <span data-lang="zh">全程绕过以下全部泄漏面</span><span data-lang="en">Completely bypassed</span></div>
+            <div class="vis-row danger" style="opacity:0.78;">
+              <span style="text-decoration:line-through;"><span data-lang="zh">系统相册 · 最近删除 · iCloud 照片流 · 磁盘缓存 · 第三方云</span><span data-lang="en">Camera Roll · Recently Deleted · iCloud · Disk Cache · Cloud</span></span>
+              <span class="vis-badge red">0 BYTES</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- PAIN POINT 03 -->
+        <article class="pain-chapter">
+          <div class="pain-copy">
+            <span class="pain-num">PAIN 03 · <span data-lang="zh">纯本地备份与换机两难</span><span data-lang="en">LOCAL BACKUP &amp; MIGRATION DILEMMA</span></span>
+            <h3>
+              <span data-lang="zh">不备份怕换机全丢，导出备份放网盘又怕被离线破解和覆盖冲突？</span>
+              <span data-lang="en">Afraid of losing local data on phone switch — yet terrified of storing backups in the cloud?</span>
+            </h3>
+            <p class="pain-story">
+              <span data-lang="zh">用纯本地隐私软件最大的心理负担就是“换手机、丢手机、手滑卸载 App 怎么办”。可如果简单打包备份丢进网盘或电脑，又担心两点：一是备份包暴露文件个数和修改时间，被 GPU 离线字典暴力扫破；二是 iPhone 和 Android 两台设备分别新增修改了内容，合并备份时直接互相覆盖把旧记录搞丢。</span>
+              <span data-lang="en">Local-only storage brings real anxiety: what if you switch phones or accidentally uninstall the app? Yet naive backup archives leak file counts &amp; timestamps, invite offline GPU cracking, and cause destructive overwrite conflicts across devices.</span>
+            </p>
+            <div class="pain-contrast">
+              <div class="box-bad">
+                <span class="box-label"><span data-lang="zh">✕ 传统离线备份的隐患</span><span data-lang="en">✕ Naive Offline Backups</span></span>
+                <span data-lang="zh">明文目录或固定盐加密易遭彩虹表攻击；全量覆盖导入导致多设备编辑冲突丢失数据。</span>
+                <span data-lang="en">Fixed-salt exports invite rainbow tables; full-restore imports overwrite edits made on your other device.</span>
+              </div>
+              <div class="box-good">
+                <span class="box-label"><span data-lang="zh">✓ DuFeng 独封的破局：DFC2 双层加密 + 0 冲突增量合并</span><span data-lang="en">✓ DuFeng: DFC2 Outer Encryption + 0-Conflict Merge</span></span>
+                <span data-lang="zh">按日历区间增量导出 <code>.dufeng</code> 容器（界面只算体积，绝不泄露块数）；每次导出自动生成 32 字节随机盐 + 64 MiB Argon2id 外层加密封装，彻底隐藏文件数与时间戳，放心存网盘/NAS/硬盘。跨 iOS 与 Android 导入合并时按块 SHA-256 自动去重，天然 0 冲突、绝不覆盖任何历史版本。</span>
+                <span data-lang="en">Export date-range <code>.dufeng</code> containers (size-only telemetry, zero block counts leaked). Every export wraps itself in a fresh 32-byte random salt + 64 MiB Argon2id DFC2 outer envelope — safe on any drive or cloud — and merges across iOS &amp; Android by SHA-256 with strictly 0 conflicts.</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="pain-visual">
+            <div class="vis-head">
+              <span><span data-lang="zh">DFC2 双层加密备份结构</span><span data-lang="en">DFC2 DOUBLE-SEALED CONTAINER</span></span>
+              <span>iOS ↔ ANDROID</span>
+            </div>
+            <div class="vis-row gold">
+              <div>
+                <strong><span data-lang="zh">外层黑盒封装 (DFC2)</span><span data-lang="en">Outer Envelope (DFC2)</span></strong><br/>
+                <span style="color:var(--ink-2);font-size:12px;"><span data-lang="zh">每次独立 32B 随机盐 + 64 MiB Argon2id + AES-GCM</span><span data-lang="en">Fresh 32B salt + 64 MiB Argon2id + AES-256-GCM</span></span>
+              </div>
+              <span class="vis-badge gold"><span data-lang="zh">防彩虹表</span><span data-lang="en">NO LEAK</span></span>
+            </div>
+            <div class="vis-row">
+              <div>
+                <strong><span data-lang="zh">内层不可变密文块流</span><span data-lang="en">Inner Immutable Block Stream</span></strong><br/>
+                <span style="color:var(--ink-2);font-size:12px;"><span data-lang="zh">按时间区间筛选 · 隐藏文件数与空间归属</span><span data-lang="en">Date-range filtered · Zero space or count metadata</span></span>
+              </div>
+              <span class="vis-badge green">SHA-256</span>
+            </div>
+            <div class="vis-row safe">
+              <div>
+                <strong><span data-lang="zh">跨端导入结果</span><span data-lang="en">Cross-Device Merge Result</span></strong><br/>
+                <span style="color:var(--ink-2);font-size:12px;"><span data-lang="zh">新增块自动合入 · 重复块自动去重 · 历史版本 100% 保留</span><span data-lang="en">New blocks added · Duplicates skipped · Full chains intact</span></span>
+              </div>
+              <span class="vis-badge green">0 CONFLICTS</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- PAIN POINT 04 -->
+        <article class="pain-chapter reverse">
+          <div class="pain-copy">
+            <span class="pain-num">PAIN 04 · <span data-lang="zh">安全软件的「反人类」体验</span><span data-lang="en">PAINFUL PRIVACY APP UX</span></span>
+            <h3>
+              <span data-lang="zh">为什么很多加密软件买了就吃灰？<br/>因为看图卡顿、笔记简陋、改错还找不回旧版。</span>
+              <span data-lang="en">Why do most vault apps gather dust? Clunky viewers, bare-bones notes, and overwritten edits.</span>
+            </h3>
+            <p class="pain-story">
+              <span data-lang="zh">多数加密软件像 2012 年的极客工具：点开照片四周死黑一片还不能双指丝滑放大；写私密笔记只能敲死板的纯文本，没有待办勾选和清晰排版；不小心删了一段重要记录一保存就直接覆盖，再也回不去。体验太差，最终逼得你又把秘密存回了不安全的系统备忘录。</span>
+              <span data-lang="en">Too many security tools feel stuck in 2012: jittery photo viewers with no zoom, plain-text note boxes with zero formatting, and destructive saves that wipe out earlier drafts. Poor UX pushes people right back to unsecured notes.</span>
+            </p>
+            <div class="pain-contrast">
+              <div class="box-bad">
+                <span class="box-label"><span data-lang="zh">✕ 传统加密工具的日常折磨</span><span data-lang="en">✕ Typical Vault Friction</span></span>
+                <span data-lang="zh">看图无法丝滑缩放切换 · 笔记只能纯文本 · 修改直接覆盖原稿无法追溯。</span>
+                <span data-lang="en">Clunky image viewer · Plain-text-only notes · Destructive overwrites with zero history.</span>
+              </div>
+              <div class="box-good">
+                <span class="box-label"><span data-lang="zh">✓ DuFeng 独封的破局：苹果原生级手感 + 不可变版本链</span><span data-lang="en">✓ DuFeng: Apple-Grade Craft + Immutable Version Chains</span></span>
+                <span data-lang="zh">仿苹果图库沉浸看图（亮暗自适应、单击纯黑、1x–5x 双指缩放、底部胶片条、纯内存视频播放）+ 仿苹果备忘录级富文本（标题、可勾选圆形待办、独立绘制竖线引用块、等宽代码与格式抽屉）+ 底部抽屉历史版本链（每次封存生成 <code>v1 → v2 → v3</code>，仅最新版可改，任意单版本可回溯、解密导出或全零覆写销毁）。</span>
+                <span data-lang="en">Apple Photos–grade full-bleed viewer (adaptive Light/Dark, tap-for-black, 1x–5x zoom, filmstrip, RAM video) + Apple Notes–grade rich editor (headings, tappable checklists, vertical-bar quotes, mono cards) + native bottom-sheet immutable version history (<code>v1 → v2 → v3</code>, latest-only editing, single-version zero-overwrite erase).</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="pain-visual">
+            <div class="vis-head">
+              <span><span data-lang="zh">富文本笔记 + 不可变版本链</span><span data-lang="en">RICH NOTES + IMMUTABLE VERSIONS</span></span>
+              <span>COPY-ON-WRITE</span>
+            </div>
+            <div style="padding:14px 16px;border-radius:14px;background:rgba(255,255,255,0.035);border:1px solid var(--border-subtle);display:grid;gap:8px;">
+              <div style="font-size:16px;font-weight:700;"><span data-lang="zh">2026 资产与冷备份清单</span><span data-lang="en">2026 Cold Storage Checklist</span></div>
+              <div style="font-size:13px;color:var(--ink-2);display:flex;align-items:center;gap:8px;">
+                <span style="color:var(--accent);">●</span> <span style="text-decoration:line-through;opacity:0.65;"><span data-lang="zh">导出 DFC2 加密容器至离线硬盘</span><span data-lang="en">Export DFC2 backup to offline drive</span></span>
+              </div>
+              <div style="font-size:13px;color:var(--ink-1);display:flex;align-items:center;gap:8px;">
+                <span style="color:var(--ink-3);">○</span> <span><span data-lang="zh">核对备用设备跨端合并哈希</span><span data-lang="en">Verify SHA-256 cross-device merge</span></span>
+              </div>
+              <div style="border-inline-start:3px solid var(--accent);padding-inline-start:11px;font-size:12.5px;color:var(--ink-2);font-style:italic;">
+                <span data-lang="zh">“仅在最新版本编辑，旧快照永远只读可溯源。”</span>
+                <span data-lang="en">“Edits seal a brand-new immutable snapshot; history stays untouched.”</span>
+              </div>
+            </div>
+            <div class="vis-row safe">
+              <span><code>v3</code> · <span data-lang="zh">最新快照（可编辑）</span><span data-lang="en">Latest Snapshot (Editable)</span></span>
+              <span class="vis-badge green">HEAD</span>
+            </div>
+            <div class="vis-row">
+              <span><code>v2</code> · <span data-lang="zh">历史快照（只读 · 可单版本销毁）</span><span data-lang="en">History (Read-Only · Selective Erase)</span></span>
+              <span class="vis-badge gold">IMMUTABLE</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- PAIN POINT 05 -->
+        <article class="pain-chapter">
+          <div class="pain-copy">
+            <span class="pain-num">PAIN 05 · <span data-lang="zh">订阅制安全绑架</span><span data-lang="en">SUBSCRIPTION RANSOM</span></span>
+            <h3>
+              <span data-lang="zh">把你自己的隐私当人质，<br/>不续年费就降级加密或锁死数据？绝不。</span>
+              <span data-lang="en">Holding your own private files hostage behind an annual subscription? Never.</span>
+            </h3>
+            <p class="pain-story">
+              <span data-lang="zh">如今大量隐私与笔记软件纷纷转向高昂的按月/按年订阅制——不仅每年重复扣费，甚至在免费版阉割核心加密算法、插入第三方广告追踪 SDK，或者等你存满几百份资料后大幅涨价。一款连服务器都没有的纯本地安全工具，根本不该向你收终身租金。</span>
+              <span data-lang="en">Too many privacy apps lock security behind recurring subscriptions, inject analytics SDKs into free tiers, or hike renewal prices once your data is trapped inside. A 100% local tool with zero servers has no business charging rent forever.</span>
+            </p>
+            <div class="pain-contrast">
+              <div class="box-bad">
+                <span class="box-label"><span data-lang="zh">✕ 常见订阅制套路</span><span data-lang="en">✕ Subscription Trap</span></span>
+                <span data-lang="zh">首年低价诱入 → 自动续费年年涨价 → 停付即锁功能或展示广告追踪。</span>
+                <span data-lang="en">Teaser year → auto-renew price hikes → paywalled encryption &amp; ad trackers.</span>
+              </div>
+              <div class="box-good">
+                <span class="box-label"><span data-lang="zh">✓ DuFeng 独封的承诺：安全永不阉割 · 一次买断</span><span data-lang="en">✓ DuFeng: Full Crypto Free · One-Time Lifetime Unlock</span></span>
+                <span data-lang="zh">免费版永久开放满血 48 MiB Argon2id + AES-256-GCM 加密与 10 个独立空间，零广告零追踪；升级 DuFeng Pro 仅需一次性买断 $19.99，支持原生苹果优惠码兑换、家人共享与换机永久恢复，终身无任何续费。</span>
+                <span data-lang="en">Full 48 MiB Argon2id + AES-256-GCM and 10 isolated spaces are free forever with zero ads or tracking. DuFeng Pro is a single $19.99 lifetime purchase with Apple Offer Code support, Family Sharing, and effortless restore.</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="pain-visual">
+            <div class="vis-head">
+              <span><span data-lang="zh">透明定价原则</span><span data-lang="en">HONEST PRICING MODEL</span></span>
+              <span>ZERO SUBSCRIPTIONS</span>
+            </div>
+            <div class="vis-row safe">
+              <span><span data-lang="zh">免费版 · 满血加密 + 10 个独立空间</span><span data-lang="en">Free Tier · Full Crypto + 10 Isolated Spaces</span></span>
+              <span class="vis-badge green">$0 FOREVER</span>
+            </div>
+            <div class="vis-row gold">
+              <span><span data-lang="zh">DuFeng Pro · 无限空间 + 完整版本链 + 跨端合并</span><span data-lang="en">DuFeng Pro · Unlimited + Chains + Merge</span></span>
+              <span class="vis-badge gold">$19.99 ONCE</span>
+            </div>
+            <div class="vis-row">
+              <span><span data-lang="zh">原生支持苹果优惠码兑换 &amp; 家人共享</span><span data-lang="en">Apple Offer Codes &amp; Family Sharing</span></span>
+              <span class="vis-badge green">STOREKIT 2</span>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- CIPHER PLAYBOOK (密语锦囊 · 12 套玩法大赏 + X 规律密码梗 + 实时演算台) -->
+    <section id="playbook" class="sec-divider">
+      <div class="sec-head">
+        <div class="sec-kicker">
+          <span data-lang="zh">CIPHER PLAYBOOK · 密语锦囊（12 套硬核玩法）</span>
+          <span data-lang="en">CIPHER PLAYBOOK · 12 ZERO-MEMORY ARCHITECTURES</span>
         </div>
-        <div class="card">
-          <div class="card-tag">02 · 4-WAY CAPTURE</div>
-          <h3><span data-lang="en">Zero-Roll Direct Camera &amp; All Formats</span><span data-lang="zh">四路直封采集 · 相机不进相册</span></h3>
-          <p><span data-lang="en">Import photos/videos, any file format, write Markdown notes, or capture directly into encrypted RAM with automatic EXIF removal.</span><span data-lang="zh">相册多选、不限格式文件、直接写笔记与安全相机直拍，自动剥除 EXIF 元数据且绝不写入系统相册。</span></p>
+        <h2>
+          <span data-lang="zh">没有目录又找不回，<br/>怎么做到「根本不用背」还绝对忘不了？</span>
+          <span data-lang="en">No vault list. No reset.<br/>How to generate uncrackable ciphers without memorizing a thing.</span>
+        </h2>
+        <p>
+          <span data-lang="zh">真正高明的密语从来不是硬背 <code>xK#9$mP!2</code>，而是<strong>「外人眼里是天书乱码，自己脑中是一条 1 秒心算的规律」</strong>。我们整理了近期 X 上爆火的数学乘法梗、键盘错位盲打、反向热梗与多空间明暗局，配实时互动演算台，拿走就能用。</span>
+          <span data-lang="en">The smartest ciphers aren't memorized — they're <strong>derived in 1 second from a personal rule</strong> while looking like pure gibberish to outsiders. Explore 12 viral X math patterns, QWERTY-shift tricks, meme anchors, and multi-vault stealth architectures below.</span>
+        </p>
+      </div>
+
+      <div class="playbook-shell">
+        <!-- Accessible 4-Category Tabs per modern-web-guidance tabs guide -->
+        <div class="tablist" role="tablist" aria-label="Cipher Playbook Categories">
+          <button type="button" class="tab-btn" role="tab" id="tab-math" aria-selected="true">
+            <span data-lang="zh">🧮 数学规律 / 乘法表梗</span>
+            <span data-lang="en">🧮 Math &amp; Pattern Hacks</span>
+          </button>
+          <button type="button" class="tab-btn" role="tab" id="tab-keyboard" aria-selected="false">
+            <span data-lang="zh">⌨️ 键盘错位 / 肌肉记忆</span>
+            <span data-lang="en">⌨️ QWERTY-Shift &amp; Muscle</span>
+          </button>
+          <button type="button" class="tab-btn" role="tab" id="tab-xmeme" aria-selected="false">
+            <span data-lang="zh">🔥 X 反向热梗 / 空耳流</span>
+            <span data-lang="en">🔥 Viral X Memes &amp; Puns</span>
+          </button>
+          <button type="button" class="tab-btn" role="tab" id="tab-stealth" aria-selected="false">
+            <span data-lang="zh">🎭 记 1 开 100 / 明暗藏密</span>
+            <span data-lang="en">🎭 1→100 Anchors &amp; Stealth</span>
+          </button>
         </div>
-        <div class="card">
-          <div class="card-tag">03 · VERSION CHAINS</div>
-          <h3><span data-lang="en">Immutable Snapshots &amp; Selective Erase</span><span data-lang="zh">不可变版本链与精准物理销毁</span></h3>
-          <p><span data-lang="en">Apple Notes–style rich editing appends verifiable immutable snapshots (v1 → v2 → v3) with a clean bottom-sheet version history, decrypt-to-device export, and zero-overwrite single-version deletion.</span><span data-lang="zh">备忘录级富文本编辑自动派生 v1→v2→v3 不可变快照，仅最新版本可改，历史快照通过底部抽屉随时回看、解密下载或单版本全零覆写销毁。</span></p>
+
+        <!-- TAB PANEL 1: Viral Math & Formula Patterns (4200480054 etc.) -->
+        <div role="tabpanel" aria-labelledby="tab-math" tabindex="0">
+          <div class="tabpanel-inner">
+            <div class="meme-card">
+              <span class="meme-tag">TRICK 01 · X VIRAL HIT 🔥</span>
+              <h3>
+                <span data-lang="zh">九九乘法表拼接法（外人看像乱码，你 1 秒心算）</span>
+                <span data-lang="en">Multiplication-Table Concatenation (Viral on X)</span>
+              </h3>
+              <p>
+                <span data-lang="zh">最近在 X 上爆火的“不用记密码”神操作！把一段小学乘法口诀的结果，用固定分隔符拼起来。外人看到 <code>4200480054</code> 一头雾水，你只需要记住“从 6×7 乘到 6×9，中间插 00”——甚至能用不同乘数段区分不同空间！</span>
+                <span data-lang="en">The viral X trick: chain simple multiplication results with a fixed delimiter. Outsiders stare at <code>4200480054</code> seeing random digits; you simply recall "6×7, 6×8, 6×9 separated by 00".</span>
+              </p>
+              <div class="cipher-examples">
+                <div class="cipher-ex-line">
+                  <span class="ex-key">4200480054</span>
+                  <span class="ex-desc"><span data-lang="zh">6×7 · 00 · 6×8 · 00 · 6×9</span><span data-lang="en">6×7 · 00 · 6×8 · 00 · 6×9</span></span>
+                </div>
+                <div class="cipher-ex-line">
+                  <span class="ex-key">28#35#42#49!m</span>
+                  <span class="ex-desc"><span data-lang="zh">7×4 到 7×7 + 私人字母加料</span><span data-lang="en">7×4..7×7 + personal suffix</span></span>
+                </div>
+                <div class="cipher-ex-line">
+                  <span class="ex-key">56@64@72@80</span>
+                  <span class="ex-desc"><span data-lang="zh">8×7 到 8×10（第 2 个独立空间）</span><span data-lang="en">8×7..8×10 (Space #2)</span></span>
+                </div>
+              </div>
+              <div class="meme-tip">
+                <span data-lang="zh">💡 安全升级：纯数字在导出备份后易受 GPU 暴力扫，强烈建议把中间的 <code>00</code> 换成符号（<code>#</code>/<code>@</code>）并在末尾拼 2–3 个私人字母，瞬间抗破解！</span>
+                <span data-lang="en">💡 Security boost: swap <code>00</code> for a symbol like <code>#</code> and append 2–3 private letters so GPU digit-crackers stand zero chance.</span>
+              </div>
+            </div>
+
+            <div class="meme-card">
+              <span class="meme-tag">TRICK 02 · ARITHMETIC MASK</span>
+              <h3>
+                <span data-lang="zh">纪念日「逐段 ×2 / 各位 +3」算术隐身法</span>
+                <span data-lang="en">Date / Number "×2 or +3" Arithmetic Shift</span>
+              </h3>
+              <p>
+                <span data-lang="zh">直接用生日或纪念日太危险？拿一个你闭眼就会背的年份日期（例：<code>2019-06-18</code>），把每段数字各自 <code>×2</code> 或每位 <code>+3</code> 取个位。外人拿你的公开生日去撞库 100% 扑空，你自己 2 秒心算出来！</span>
+                <span data-lang="en">Never use raw dates — apply a simple private math rule like doubling each chunk (<code>2019-06-18</code> → <code>4038-12-36</code>) or adding +3 to every digit. Impossible to guess from social profiles, effortless to compute mentally.</span>
+              </p>
+              <div class="cipher-examples">
+                <div class="cipher-ex-line">
+                  <span class="ex-key">4038#12#36!k</span>
+                  <span class="ex-desc"><span data-lang="zh">2019·06·18 每段 ×2 + 字母</span><span data-lang="en">2019·06·18 doubled + letter</span></span>
+                </div>
+                <div class="cipher-ex-line">
+                  <span class="ex-key">53423941@s</span>
+                  <span class="ex-desc"><span data-lang="zh">20190618 每位 +3 取个位</span><span data-lang="en">Each digit +3 mod 10</span></span>
+                </div>
+              </div>
+              <div class="meme-tip">
+                <span data-lang="zh">💡 把「公开记忆」加上「一层心算规则」，零记忆成本却直接免疫社工撞库。</span>
+                <span data-lang="en">💡 One mental arithmetic layer turns easy-to-recall dates into social-engineering-proof keys.</span>
+              </div>
+            </div>
+
+            <div class="meme-card">
+              <span class="meme-tag">TRICK 03 · SEQUENCE RULE</span>
+              <h3>
+                <span data-lang="zh">自定起点「加法数列」现场推导法</span>
+                <span data-lang="en">Custom-Seed Additive Sequence (Fibonacci Style)</span>
+              </h3>
+              <p>
+                <span data-lang="zh">只记住任意两个你喜欢的起步数（比如 <code>3</code> 和 <code>7</code>），后面每一项都是前两项相加（<code>3, 7, 10, 17, 27, 44, 71</code>），中间加个符号截断。永远不用背 15 位数字，现场心算 3 秒就能写完！</span>
+                <span data-lang="en">Pick any two seed numbers (e.g., <code>3</code> &amp; <code>7</code>) and sum the previous two numbers each step (<code>3, 7, 10, 17, 27, 44, 71</code>). Derive a 15-char sequence on the fly with zero memorization.</span>
+              </p>
+              <div class="cipher-examples">
+                <div class="cipher-ex-line">
+                  <span class="ex-key">371017#274471</span>
+                  <span class="ex-desc"><span data-lang="zh">起点 (3, 7) 斐波那契推导</span><span data-lang="en">Seed (3,7) additive chain</span></span>
+                </div>
+                <div class="cipher-ex-line">
+                  <span class="ex-key">291120@315182</span>
+                  <span class="ex-desc"><span data-lang="zh">起点 (2, 9) → 另一个隔离空间</span><span data-lang="en">Seed (2,9) → another space</span></span>
+                </div>
+              </div>
+              <div class="meme-tip">
+                <span data-lang="zh">💡 换一组起步数字就是一个全新空间，大脑只记规律不记结果。</span>
+                <span data-lang="en">💡 Different starting pair = brand new isolated vault, zero lists required.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB PANEL 2: QWERTY-Shift & Keyboard Muscle Memory -->
+        <div role="tabpanel" aria-labelledby="tab-keyboard" hidden="until-found">
+          <div class="tabpanel-inner">
+            <div class="meme-card">
+              <span class="meme-tag">TRICK 04 · DEV FAVORITE ⌨️</span>
+              <h3>
+                <span data-lang="zh">「全键盘整体右移一格」伪乱码盲打术</span>
+                <span data-lang="en">QWERTY Right-Shift One-Key Cipher</span>
+              </h3>
+              <p>
+                <span data-lang="zh">X 上极客和程序员最爱的无脑神技：脑子里正常打一个你最熟悉的拼音或单词（例如 <code>dufeng2026</code>），但敲键盘时每个键<strong>往右挪一格</strong>。输出变成 <code>figrmh3-37</code>——外人看就像 1Password 生成的随机天书，你自己根本不用背！</span>
+                <span data-lang="en">A developer favorite on X: type an ordinary memorable word like <code>dufeng2026</code>, but shift every key <strong>one position right</strong> on a QWERTY keyboard → <code>figrmh3-37</code>. Looks like pure random entropy, costs zero memory.</span>
+              </p>
+              <div class="cipher-examples">
+                <div class="cipher-ex-line">
+                  <span class="ex-key">dufeng2026 → figrmh3-37</span>
+                  <span class="ex-desc"><span data-lang="zh">d→f, u→i, f→g, e→r, n→m, g→h</span><span data-lang="en">Every key shifted +1 right</span></span>
+                </div>
+                <div class="cipher-ex-line">
+                  <span class="ex-key">coffee#88 → vpggrr#99</span>
+                  <span class="ex-desc"><span data-lang="zh">c→v, o→p, f→g, e→r, 8→9</span><span data-lang="en">Looks totally random</span></span>
+                </div>
+              </div>
+              <div class="meme-tip">
+                <span data-lang="zh">💡 下方互动工坊内置了真实「键盘右移一格演算器」，马上输个词试试效果！</span>
+                <span data-lang="en">💡 Try our live QWERTY Right-Shift encoder in the interactive sandbox right below!</span>
+              </div>
+            </div>
+
+            <div class="meme-card">
+              <span class="meme-tag">TRICK 05 · SHAPE DRAWING</span>
+              <h3>
+                <span data-lang="zh">「键盘画几何图形 + 个人锚点」肌肉记忆流</span>
+                <span data-lang="en">Keyboard Geometric Path + Personal Tail</span>
+              </h3>
+              <p>
+                <span data-lang="zh">别用烂大街的 <code>1qaz2wsx</code>！在手机九宫格或电脑全键盘上画一个只有你懂的轨迹（如画字母“N”、画“回”字、或双指交替折线），再在收尾接 3 位私人字母与符号，手指肌肉记忆 1 秒敲完。</span>
+                <span data-lang="en">Skip cliché <code>1qaz2wsx</code>. Trace a custom path on a numpad or keyboard (an "N" zigzag or spiral) and finish with 3 private letters + a symbol for instant muscle-memory recall.</span>
+              </p>
+              <div class="cipher-examples">
+                <div class="cipher-ex-line">
+                  <span class="ex-key">7415963#milo</span>
+                  <span class="ex-desc"><span data-lang="zh">九宫格画 N 字 + 锚点后缀</span><span data-lang="en">Numpad "N" path + tail</span></span>
+                </div>
+                <div class="cipher-ex-line">
+                  <span class="ex-key">1qA2wS3eD@402</span>
+                  <span class="ex-desc"><span data-lang="zh">交替大小写折线 + 门牌号</span><span data-lang="en">Alternating-case path + tag</span></span>
+                </div>
+              </div>
+              <div class="meme-tip">
+                <span data-lang="zh">💡 切记一定要叠加至少 4 位非图形私人后缀，彻底避开常见键盘走位字典。</span>
+                <span data-lang="en">💡 Always pair a keyboard path with a 4+ char private suffix to defeat keyboard-walk wordlists.</span>
+              </div>
+            </div>
+
+            <div class="meme-card">
+              <span class="meme-tag">TRICK 06 · INITIALS + SHIFT</span>
+              <h3>
+                <span data-lang="zh">诗词/歌词首字母 + 数字键 Shift 符号层</span>
+                <span data-lang="en">Lyric Initials + Shift-Number Symbol Layer</span>
+              </h3>
+              <p>
+                <span data-lang="zh">挑一句只有你最爱的歌词或诗句，取每个字的拼音首字母，再把年份按住 Shift 敲成上排符号（<code>2→@</code>、<code>0→)</code>、<code>6→^</code>），瞬间把日常句子变成外星加密串。</span>
+                <span data-lang="en">Take the initials of a favorite lyric line and type a memorable year while holding Shift (<code>2→@</code>, <code>0→)</code>, <code>6→^</code>) — effortless mental decoding, maximum symbol complexity.</span>
+              </p>
+              <div class="cipher-examples">
+                <div class="cipher-ex-line">
+                  <span class="ex-key">MczxCnhk@)@^</span>
+                  <span class="ex-desc"><span data-lang="zh">面朝大海春暖花开 + Shift(2026)</span><span data-lang="en">Poem initials + Shift(2026)</span></span>
+                </div>
+                <div class="cipher-ex-line">
+                  <span class="ex-key">YdwgNszj!#88</span>
+                  <span class="ex-desc"><span data-lang="zh">最爱歌词首字母 + 幸运符</span><span data-lang="en">Favorite lyric initials</span></span>
+                </div>
+              </div>
+              <div class="meme-tip">
+                <span data-lang="zh">💡 同时满足大小写 + 数字 + 特殊符号 + 长字符，熵值轻松突破 90 bits。</span>
+                <span data-lang="en">💡 Hits uppercase, lowercase, symbols &amp; high length naturally — easily 90+ bits of entropy.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB PANEL 3: Viral X Memes & Puns -->
+        <div role="tabpanel" aria-labelledby="tab-xmeme" hidden="until-found">
+          <div class="tabpanel-inner">
+            <div class="meme-card">
+              <span class="meme-tag">TRICK 07 · REVERSE GAG</span>
+              <h3>
+                <span data-lang="zh">「密码就是“密码错误”」反向提醒梗</span>
+                <span data-lang="en">The "Your Password Is Incorrect" Meme</span>
+              </h3>
+              <p>
+                <span data-lang="zh">X 上流传最广的经典防忘梗：把系统报错提示或你的本能吐槽改造成超长密语！每次打开输入框，大脑条件反射就浮现这句话，根本不用刻意“背”。</span>
+                <span data-lang="en">The classic X gag: turn the error prompt itself — or your instinctive grumble — into a 20-char passphrase that your brain auto-completes every time you open the prompt.</span>
+              </p>
+              <div class="cipher-examples">
+                <div class="cipher-ex-line">
+                  <span class="ex-key">NiShuRuDeMiMaCuoWu!26</span>
+                  <span class="ex-desc"><span data-lang="zh">你输入的密码错误!26</span><span data-lang="en">Pinyin error gag</span></span>
+                </div>
+                <div class="cipher-ex-line">
+                  <span class="ex-key">WoZhenDeJiBuZhu#404</span>
+                  <span class="ex-desc"><span data-lang="zh">我真的记不住#404</span><span data-lang="en">"I can't remember #404"</span></span>
+                </div>
+                <div class="cipher-ex-line">
+                  <span class="ex-key">Incorrect_TryAgain!99</span>
+                  <span class="ex-desc"><span data-lang="zh">英文原梗加强版</span><span data-lang="en">Hardened EN classic</span></span>
+                </div>
+              </div>
+              <div class="meme-tip">
+                <span data-lang="zh">💡 千万别只写裸单词 <code>incorrect</code>，加拼音变形与标点拉到 16 位以上才稳。</span>
+                <span data-lang="en">💡 Never use bare <code>incorrect</code> — stretch it past 16 chars with symbols and numbers.</span>
+              </div>
+            </div>
+
+            <div class="meme-card">
+              <span class="meme-tag">TRICK 08 · UNFORGETTABLE TRUTH</span>
+              <h3>
+                <span data-lang="zh">「最社死 / 最精准吐槽的一句话」梗</span>
+                <span data-lang="en">The Unforgettable Cringe / Inside-Joke Line</span>
+              </h3>
+              <p>
+                <span data-lang="zh">随机字符两天就忘，但你高中考砸的那科分数、前任最离谱的一句口头禅、或者你心里吐槽老板最精准的那句整话，你到 80 岁都不可能忘——且全世界的破解字典里永远不可能出现！</span>
+                <span data-lang="en">You'll forget gibberish in 48 hours, yet never forget your most awkward high-school memory or a private office joke — and zero cracking wordlists on Earth contain it.</span>
+              </p>
+              <div class="cipher-examples">
+                <div class="cipher-ex-line">
+                  <span class="ex-key">GaoSanShuXue38Fen!</span>
+                  <span class="ex-desc"><span data-lang="zh">只有自己懂的青春黑历史</span><span data-lang="en">Personal memory hook</span></span>
+                </div>
+                <div class="cipher-ex-line">
+                  <span class="ex-key">BossSaidASAP_Friday1759</span>
+                  <span class="ex-desc"><span data-lang="zh">社畜灵魂暴击句</span><span data-lang="en">Office trauma phrase</span></span>
+                </div>
+              </div>
+              <div class="meme-tip">
+                <span data-lang="zh">💡 越荒谬、越私人、越有画面感，大脑提取越快，抗字典能力越强。</span>
+                <span data-lang="en">💡 Vivid, personal sentences combine instant recall with massive real-world entropy.</span>
+              </div>
+            </div>
+
+            <div class="meme-card">
+              <span class="meme-tag">TRICK 09 · UTF-8 NATIVE</span>
+              <h3>
+                <span data-lang="zh">「方言空耳 / 原生中文整句」降维打击</span>
+                <span data-lang="en">Native Multi-Script UTF-8 Sentence</span>
+              </h3>
+              <p>
+                <span data-lang="zh">DuFeng 原生支持全 UTF-8 字符（中/英/日/韩/法与标点混排）。一句只有你自己脱口而出的方言吐槽或生活整句，在 UTF-8 字节层面直接对英文离线字典完成降维打击。</span>
+                <span data-lang="en">DuFeng accepts full UTF-8 natively. A quirky native-language sentence or bilingual pun multiplies byte entropy and completely neutralizes standard English wordlists.</span>
+              </p>
+              <div class="cipher-examples">
+                <div class="cipher-ex-line">
+                  <span class="ex-key">别偷看我冰箱里的布丁!7</span>
+                  <span class="ex-desc"><span data-lang="zh">原生中文整句超强抗破解</span><span data-lang="en">Native Chinese sentence</span></span>
+                </div>
+                <div class="cipher-ex-line">
+                  <span class="ex-key">GeiWoDuZui_2026#9</span>
+                  <span class="ex-desc"><span data-lang="zh">谐音空耳 + 年份符号</span><span data-lang="en">Bilingual pun mashup</span></span>
+                </div>
+              </div>
+              <div class="meme-tip">
+                <span data-lang="zh">💡 配合 48 MiB Argon2id，一句 10 个汉字 + 标点的短句已超越绝大多数 16 位英文随机密码。</span>
+                <span data-lang="en">💡 Paired with 48 MiB Argon2id, a 10-character multi-script sentence outperforms most random ASCII passwords.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB PANEL 4: 1->100 Multi-Space & Anti-Coercion Stealth -->
+        <div role="tabpanel" aria-labelledby="tab-stealth" hidden="until-found">
+          <div class="tabpanel-inner">
+            <div class="meme-card">
+              <span class="meme-tag">TRICK 10 · 1 KEY → 100 ROOMS</span>
+              <h3>
+                <span data-lang="zh">⚓ 个人锚点前缀法（记 1 个开 100 个空间）</span>
+                <span data-lang="en">⚓ Personal Anchor Prefix (1 Key → 100 Spaces)</span>
+              </h3>
+              <p>
+                <span data-lang="zh">先定一个刻进 DNA 的核心锚点（如童年门牌 + 符号 + 宠物名），再按用途拼 3–5 字母尾缀。大脑永远只记 1 个核心，哪怕开 50 座隔离密室也绝不失联！</span>
+                <span data-lang="en">Pick one unforgettable base anchor (e.g., childhood door + symbol + pet nickname), then append short room tags. Memorize one root; unlock 50 completely isolated spaces effortlessly.</span>
+              </p>
+              <div class="cipher-examples">
+                <div class="cipher-ex-line"><span class="ex-key">No402#milo_work</span><span class="ex-desc"><span data-lang="zh">日常工作明箱</span><span data-lang="en">Work &amp; receipts</span></span></div>
+                <div class="cipher-ex-line"><span class="ex-key">No402#milo_photo</span><span class="ex-desc"><span data-lang="zh">私密影像相册</span><span data-lang="en">Private media</span></span></div>
+                <div class="cipher-ex-line"><span class="ex-key">No402#milo_2026</span><span class="ex-desc"><span data-lang="zh">年度封存档案</span><span data-lang="en">Annual archive</span></span></div>
+              </div>
+              <div class="meme-tip">
+                <span data-lang="zh">💡 每个密语都会经 Argon2id 独立派生全新密钥，知道一个尾缀绝不影响其他空间安全。</span>
+                <span data-lang="en">💡 Each phrase derives an independent Argon2id key — zero cryptographic link between rooms.</span>
+              </div>
+            </div>
+
+            <div class="meme-card">
+              <span class="meme-tag">TRICK 11 · ANTI-COERCION</span>
+              <h3>
+                <span data-lang="zh">🎭 明箱 + 暗箱 + 极深冷密室三层局</span>
+                <span data-lang="en">🎭 3-Layer Decoy + Deep-Vault Stack</span>
+              </h3>
+              <p>
+                <span data-lang="zh">用 DuFeng 的「一密一世界」布三层防线：日常便利与高强度隐私从此互不干扰，突发查验也能从容全身而退。</span>
+                <span data-lang="en">Deploy DuFeng's isolated spaces in three tiers so everyday convenience and high-stakes privacy never collide.</span>
+              </p>
+              <div class="cipher-examples">
+                <div class="cipher-ex-line"><span class="ex-key">L1 · 明箱 (Decoy)</span><span class="ex-desc"><span data-lang="zh">好记短语 → 放真发票、攻略 PDF，随时可交</span><span data-lang="en">Real receipts &amp; PDFs</span></span></div>
+                <div class="cipher-ex-line"><span class="ex-key">L2 · 暗箱 (Personal)</span><span class="ex-desc"><span data-lang="zh">乘法梗/锚点 → 私人照片与情绪笔记</span><span data-lang="en">Private photos &amp; notes</span></span></div>
+                <div class="cipher-ex-line"><span class="ex-key">L3 · 冷密室 (Cold)</span><span class="ex-desc"><span data-lang="zh">独立长句 + 4 位二级 PIN + 月度 DFC2 备份</span><span data-lang="en">Long phrase + 4-digit PIN + DFC2</span></span></div>
+              </div>
+              <div class="meme-tip">
+                <span data-lang="zh">💡 L1 明箱记得偶尔存入真实的普通文件，才像一个“正常在用”的空间。</span>
+                <span data-lang="en">💡 Keep L1 populated with real mundane documents so it feels genuinely lived-in.</span>
+              </div>
+            </div>
+
+            <div class="meme-card">
+              <span class="meme-tag">TRICK 12 · BOOK BREADCRUMB</span>
+              <h3>
+                <span data-lang="zh">📖 书架明文藏密法（公开备忘录也能藏坐标）</span>
+                <span data-lang="en">📖 Physical Book-Page Breadcrumb Cipher</span>
+              </h3>
+              <p>
+                <span data-lang="zh">取书架上实体书「第 X 页第 1 行前 6 字 + 页码」做密语。在普通系统备忘录里写一句读书笔记 <code>《三体》P73 很喜欢这句</code>——外人看毫无破绽，你翻开书 3 秒还原坐标！</span>
+                <span data-lang="en">Use the first 6 words of Page X + page number from a physical book on your shelf. Even an innocent reading note like <code>Dune p.88</code> in regular Notes hides a vault coordinate in plain sight.</span>
+              </p>
+              <div class="cipher-examples">
+                <div class="cipher-ex-line"><span class="ex-key">公开提示：《三体》P73</span><span class="ex-desc"><span data-lang="zh">写在普通备忘录里也不怕</span><span data-lang="en">Safe innocent breadcrumb</span></span></div>
+                <div class="cipher-ex-line"><span class="ex-key">实际密语：给岁月以文明#73</span><span class="ex-desc"><span data-lang="zh">只有翻开你的那版书才知道</span><span data-lang="en">Actual derived cipher</span></span></div>
+              </div>
+              <div class="meme-tip">
+                <span data-lang="zh">💡 别忘了给日历设「每月 1 号」导出 <code>.dufeng</code> DFC2 增量备份，彻底杜绝换机/误删风险。</span>
+                <span data-lang="en">💡 Pair with a monthly DFC2 <code>.dufeng</code> export ritual to eliminate uninstall/device-loss risk forever.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- UPGRADED Interactive Cipher Rule Sandbox (Math / QWERTY-Shift / Anchor) -->
+        <div class="sandbox-card">
+          <div class="sandbox-head">
+            <div>
+              <div class="sim-label"><span data-lang="zh">⚡ 密语规律实时演练台 · 亲手试一下「外人像乱码、自己 1 秒算出来」</span><span data-lang="en">⚡ LIVE RULE SANDBOX · TRY ZERO-MEMORY DERIVATION LIVE</span></div>
+              <p style="font-size:13px;color:var(--ink-2);margin-top:4px;">
+                <span data-lang="zh">100% 浏览器本地实时演算，绝不联网上传任何字符；请仅用虚构词体验规律，真实使用时换成你的私人设定！</span>
+                <span data-lang="en">100% local in your browser — nothing leaves this page. Experiment with dummy values here, then use your private rule in the app.</span>
+              </p>
+            </div>
+            <button type="button" class="pill-btn" id="sandboxShuffle">
+              <span data-lang="zh">🎲 随机换一组示例</span><span data-lang="en">🎲 Random Example</span>
+            </button>
+          </div>
+
+          <div class="sandbox-modes" role="group" aria-label="Cipher sandbox mode">
+            <button type="button" class="mode-pill" data-sb-mode="math" aria-pressed="true">
+              <span data-lang="zh">🧮 乘法表拼接 (4200480054)</span><span data-lang="en">🧮 Multiplication Chain</span>
+            </button>
+            <button type="button" class="mode-pill" data-sb-mode="qwerty" aria-pressed="false">
+              <span data-lang="zh">⌨️ 键盘右移一格盲打</span><span data-lang="en">⌨️ QWERTY Right-Shift</span>
+            </button>
+            <button type="button" class="mode-pill" data-sb-mode="anchor" aria-pressed="false">
+              <span data-lang="zh">⚓ 锚点 + 场景尾缀</span><span data-lang="en">⚓ Anchor + Room Tag</span>
+            </button>
+          </div>
+
+          <div class="sandbox-grid" id="sbFields">
+            <div class="field">
+              <label for="sbField1" id="sbLabel1"></label>
+              <input id="sbField1" type="text" autocomplete="off" spellcheck="false" />
+            </div>
+            <div class="field">
+              <label for="sbField2" id="sbLabel2"></label>
+              <input id="sbField2" type="text" autocomplete="off" spellcheck="false" />
+            </div>
+            <div class="field">
+              <label for="sbField3" id="sbLabel3"></label>
+              <input id="sbField3" type="text" autocomplete="off" spellcheck="false" />
+            </div>
+          </div>
+
+          <div class="sandbox-result">
+            <div>
+              <div style="font-size:11px;font-family:var(--mono);color:var(--accent-soft);margin-bottom:4px;">
+                <span data-lang="zh">实时演算结果（外人看到的密语）</span><span data-lang="en">DERIVED CIPHER RESULT</span>
+              </div>
+              <div class="sandbox-phrase" id="sbOutput">4200480054</div>
+              <div class="sandbox-breakdown" id="sbBreakdown"></div>
+            </div>
+            <div class="sandbox-metrics">
+              <span class="metric-pill" id="sbLen">10 chars</span>
+              <span class="metric-pill" id="sbEntropy">~40 bits</span>
+              <span class="metric-pill" id="sbRating" style="color:var(--sage);">极高强度</span>
+            </div>
+          </div>
         </div>
       </div>
     </section>
 
-    <section id="security">
+    <!-- HARDCORE CRYPTO ARCHITECTURE -->
+    <section id="security" class="sec-divider">
       <div class="sec-head">
+        <div class="sec-kicker">CRYPTOGRAPHIC SPECIFICATION</div>
         <h2>
-          <span data-lang="en">Defense-in-Depth Cryptographic Architecture</span>
-          <span data-lang="zh">端侧 + 离线双层纵深加密架构</span>
+          <span data-lang="zh">拒绝「银行级」营销黑话，<br/>每一字节算法全部透明公开。</span>
+          <span data-lang="en">Zero marketing buzzwords.<br/>Every cryptographic parameter disclosed.</span>
         </h2>
         <p>
-          <span data-lang="en">No accounts, no third-party SDKs, and system-enforced security invariants that cannot be weakened.</span>
-          <span data-lang="zh">零账号、零第三方统计 SDK，底层安全防线由系统强制执行。</span>
+          <span data-lang="zh">零账号、零第三方统计 SDK、iOS 与 Android 共用完全一致的底层二进制规范（<code>DF01</code> / <code>DFC1</code> / <code>DFC2</code>）。</span>
+          <span data-lang="en">Zero accounts, zero third-party SDKs, and bit-for-bit identical binary formats (<code>DF01</code> / <code>DFC1</code> / <code>DFC2</code>) across iOS &amp; Android.</span>
         </p>
       </div>
 
       <div class="grid-3">
         <div class="card">
           <div class="card-tag">ARGON2ID · 48 / 64 MIB</div>
-          <h3><span data-lang="en">Memory-Hard Key Derivation</span><span data-lang="zh">高抗性内存硬密钥派生</span></h3>
-          <p><span data-lang="en">48 MiB / t=3 Argon2id for space unlock (~63 ms on Apple Silicon) + per-block random 16B salt HKDF-SHA256 + 256 KiB Chunked AES-256-GCM.</span><span data-lang="zh">48 MiB / 3 轮 Argon2id 派生空间密钥（单次仅 ~63 ms），配合单块独立随机盐 HKDF 与 256 KiB 分块 AES-256-GCM。</span></p>
+          <h3><span data-lang="zh">内存硬密钥派生（RFC 9106）</span><span data-lang="en">Memory-Hard Key Derivation</span></h3>
+          <p><span data-lang="zh">唤醒空间采用 48 MiB / t=3 Argon2id（Apple Silicon 单次 ~63 ms 丝滑响应），外层导出容器升级至 64 MiB / t=3；每块独立 16B 随机盐经 HKDF-SHA256 分离头密钥与载荷密钥。</span><span data-lang="en">48 MiB / t=3 Argon2id for space unlock (~63 ms on Apple Silicon) and 64 MiB / t=3 for DFC2 exports, paired with per-block 16B random salt HKDF-SHA256 key separation.</span></p>
         </div>
         <div class="card">
-          <div class="card-tag">DFC2 CONTAINER</div>
-          <h3><span data-lang="en">Double-Encrypted Offline Backups</span><span data-lang="zh">DFC2 外层随机盐加密备份</span></h3>
-          <p><span data-lang="en">Date-range .dufeng exports wrap every backup in a unique 32B random salt + 64 MiB Argon2id outer AES-GCM envelope — zero metadata leaked, 0-conflict iOS/Android merge.</span><span data-lang="zh">按日历区间导出时自动以 32 字节随机盐 + 64 MiB Argon2id 外层加密，隐藏块数与时间并防御离线彩虹表，跨端合并 0 冲突。</span></p>
+          <div class="card-tag">CHUNKED AEAD · 256 KIB</div>
+          <h3><span data-lang="zh">分块 AES-256-GCM 认证加密</span><span data-lang="en">Chunked AES-256-GCM</span></h3>
+          <p><span data-lang="zh">大体积 4K 视频、高清原图与 PDF 按 256 KiB 分块独立加密并绑定块序号 AAD，防截断、防乱序篡改，同时实现极低内存占用的纯内存解密播放。</span><span data-lang="en">4K video, RAW photos, and PDFs encrypt in independent 256 KiB AEAD chunks bound to chunk index AAD — blocking truncation or reordering while enabling low-memory RAM playback.</span></p>
         </div>
         <div class="card">
           <div class="card-tag">SYSTEM ENFORCED</div>
-          <h3><span data-lang="en">24s Backoff &amp; Instant RAM Wipe</span><span data-lang="zh">24 秒防试探与离屏内存清零</span></h3>
-          <p><span data-lang="en">Mandatory 1s→2s→4s→8s→24s probe backoff (never reset by entering real spaces), screen-capture blocking, and instant RAM zeroization on backgrounding.</span><span data-lang="zh">系统强制 1s→2s→4s→8s→24s 渐进退避（进已有空间不重置），防截屏遮蔽并在切后台瞬间清零内存密钥与缩略图。</span></p>
+          <h3><span data-lang="zh">系统强制防线（不可关闭）</span><span data-lang="en">Non-Disableable Guardrails</span></h3>
+          <p><span data-lang="zh">前 2 次空试探平滑通过，随后强制 1s→2s→4s→8s→24s 渐进退避（进已有空间不重置、静默满 2 分钟才恢复）；永久防截屏保护（Android <code>FLAG_SECURE</code> / iOS 离屏遮幕）+ 切后台瞬时内存清零。</span><span data-lang="en">Mandatory 1s→2s→4s→8s→24s probe backoff (never reset by entering real spaces, resets only after 120s quiet), hardware anti-screenshot protection, and instant RAM zeroization on backgrounding.</span></p>
         </div>
       </div>
     </section>
 
-    <section id="pricing">
+    <!-- PRICING -->
+    <section id="pricing" class="sec-divider">
       <div class="sec-head">
+        <div class="sec-kicker">TRANSPARENT PRICING</div>
         <h2>
-          <span data-lang="en">Zero Security Compromises. Pay Once.</span>
-          <span data-lang="zh">安全永不阉割，一次买断终身拥有</span>
+          <span data-lang="zh">免费版即享满血加密，<br/>Pro 一次买断，终身拥有。</span>
+          <span data-lang="en">Full encryption is free forever.<br/>Pay once. Own Pro for life.</span>
         </h2>
         <p>
-          <span data-lang="en">No recurring subscriptions. Verified natively via Apple StoreKit 2 with Family Sharing and reinstall restore.</span>
-          <span data-lang="zh">无任何订阅续费套路。原生 Apple StoreKit 2 校验，支持家人共享与卸载重装一键恢复。</span>
+          <span data-lang="zh">原生 Apple StoreKit 2 校验，无任何订阅续费，支持苹果官方优惠码兑换、家人共享与重装一键恢复。</span>
+          <span data-lang="en">Verified natively via Apple StoreKit 2 — zero subscriptions, with native Apple Offer Code redemption, Family Sharing, and instant restore.</span>
         </p>
       </div>
 
@@ -301,82 +1418,424 @@
         <div class="price-row">
           <div>
             <div class="price">$19.99</div>
-            <div style="color:var(--muted);font-size:13px;"><span data-lang="en">One-time purchase · Localized via App Store</span><span data-lang="zh">一次性买断 · 按 App Store 当地货币动态计价</span></div>
+            <div style="color:var(--ink-2);font-size:13.5px;">
+              <span data-lang="zh">一次性买断 · 按 App Store 当地货币动态计价（支持官方优惠码兑换）</span>
+              <span data-lang="en">One-time lifetime unlock · Localized via App Store (Offer Codes supported)</span>
+            </div>
           </div>
-          <span class="badge-life"><span data-lang="en">ONE-TIME · LIFETIME</span><span data-lang="zh">一次买断 · 终身有效</span></span>
+          <span class="badge-life"><span data-lang="zh">一次买断 · 终身有效</span><span data-lang="en">ONE-TIME · LIFETIME</span></span>
         </div>
 
         <div class="matrix">
-          <div class="m-row">
-            <span><span data-lang="en">48 MiB Argon2id + AES-256-GCM Encryption</span><span data-lang="zh">48 MiB Argon2id + AES-256-GCM 满血加密</span></span>
-            <span class="m-free" style="color:var(--sage);font-weight:600;"><span data-lang="en">Full</span><span data-lang="zh">满血开放</span></span>
-            <span class="m-pro"><span data-lang="en">Full</span><span data-lang="zh">满血开放</span></span>
+          <div class="m-row m-head">
+            <span><span data-lang="zh">能力维度</span><span data-lang="en">Capability</span></span>
+            <span class="m-free">FREE</span>
+            <span class="m-pro">PRO</span>
           </div>
           <div class="m-row">
-            <span><span data-lang="en">Isolated Passphrase Spaces</span><span data-lang="zh">独立密语空间上限</span></span>
+            <span><span data-lang="zh">48 MiB Argon2id + AES-256-GCM 加密与零元数据盲检</span><span data-lang="en">48 MiB Argon2id + AES-256-GCM &amp; Blind Retrieval</span></span>
+            <span class="m-free" style="color:var(--sage);font-weight:600;"><span data-lang="zh">满血开放</span><span data-lang="en">Full</span></span>
+            <span class="m-pro"><span data-lang="zh">满血开放</span><span data-lang="en">Full</span></span>
+          </div>
+          <div class="m-row">
+            <span><span data-lang="zh">独立密语空间上限</span><span data-lang="en">Isolated Passphrase Spaces</span></span>
             <span class="m-free">10</span>
-            <span class="m-pro"><span data-lang="en">Unlimited</span><span data-lang="zh">无限制</span></span>
+            <span class="m-pro"><span data-lang="zh">无限制</span><span data-lang="en">Unlimited</span></span>
           </div>
           <div class="m-row">
-            <span><span data-lang="en">Files &amp; Immutable Version Chains per Space</span><span data-lang="zh">单空间文件数与完整版本链</span></span>
-            <span class="m-free">1</span>
-            <span class="m-pro"><span data-lang="en">Unlimited</span><span data-lang="zh">无限制</span></span>
+            <span><span data-lang="zh">单空间文件数与不可变版本链 (v1→vN)</span><span data-lang="en">Files &amp; Immutable Version Chains per Space</span></span>
+            <span class="m-free">1 / v1</span>
+            <span class="m-pro"><span data-lang="zh">无限制</span><span data-lang="en">Unlimited</span></span>
           </div>
           <div class="m-row">
-            <span><span data-lang="en">DFC2 Encrypted Export &amp; 0-Conflict Merge</span><span data-lang="zh">跨端 DFC2 容器导出与 0 冲突合并</span></span>
+            <span><span data-lang="zh">全格式支持 + 4K 纯内存硬解</span><span data-lang="en">All Formats + 4K In-Memory Playback</span></span>
+            <span class="m-free"><span data-lang="zh">基础</span><span data-lang="en">Basic</span></span>
+            <span class="m-pro"><span data-lang="zh">全格式</span><span data-lang="en">All Formats</span></span>
+          </div>
+          <div class="m-row">
+            <span><span data-lang="zh">DFC2 双层加密按日期导出 &amp; 跨端 0 冲突合并</span><span data-lang="en">DFC2 Encrypted Export &amp; 0-Conflict Cross-Device Merge</span></span>
             <span class="m-free">—</span>
             <span class="m-pro">✓</span>
           </div>
         </div>
 
-        <p style="font-size:12.5px;color:var(--muted);">
-          <span data-lang="en">Product ID: <code>io.dufeng.pro.lifetime</code> · 5 Languages built in (English, 中文, 日本語, 한국어, Français).</span>
-          <span data-lang="zh">商品 ID：<code>io.dufeng.pro.lifetime</code> · 内置 5 国语言（中文 / EN / 日本語 / 한국어 / FR）。</span>
-        </p>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;margin-top:6px;">
+          <a class="cta-btn" href="https://apps.apple.com/hk/app/dufeng/id6843372025" target="_blank" rel="noopener noreferrer">
+            <span data-lang="zh">前往 App Store 免费下载</span><span data-lang="en">Download Free on the App Store</span>
+          </a>
+          <p style="font-size:12.5px;color:var(--ink-2);">
+            <span data-lang="zh">商品 ID：<code>io.dufeng.pro.lifetime</code> · 内置 5 国语言 · 零广告零追踪</span>
+            <span data-lang="en">Product ID: <code>io.dufeng.pro.lifetime</code> · 5 languages · Zero ads or tracking</span>
+          </p>
+        </div>
       </div>
     </section>
 
-    <section id="support">
+    <!-- FAQ ACCORDION (Native <details> per modern-web-guidance accordion) -->
+    <section id="support" class="sec-divider" aria-labelledby="faq-heading">
       <div class="sec-head">
-        <h2><span data-lang="en">Support &amp; FAQ</span><span data-lang="zh">技术支持与常见问题</span></h2>
+        <div class="sec-kicker">SUPPORT &amp; FAQ</div>
+        <h2 id="faq-heading">
+          <span data-lang="zh">常见硬核问题</span>
+          <span data-lang="en">Frequently Asked Questions</span>
+        </h2>
       </div>
-      <div class="faq">
-        <div class="card">
-          <h3><span data-lang="en">Can I recover my files if I forget a passphrase?</span><span data-lang="zh">忘记密语还能找回里面的文件吗？</span></h3>
-          <p><span data-lang="en">No. DuFeng has zero servers and stores no master password or recovery backdoor. Please choose memorable high-entropy phrases and verify them during the first-seal memory check.</span><span data-lang="zh">无法找回。DuFeng 无任何云端服务器与后门，一旦遗忘密语，对应密文在数学上永久不可解密。</span></p>
-        </div>
-        <div class="card">
-          <h3><span data-lang="en">What happens if I uninstall the app?</span><span data-lang="zh">卸载 App 后已存入的文件还在吗？</span></h3>
-          <p><span data-lang="en">Uninstalling DuFeng permanently erases all local sandbox data. Always export an encrypted .dufeng backup before deleting the app or switching phones. Your Pro lifetime purchase can always be restored via Apple StoreKit 2.</span><span data-lang="zh">卸载会同步清空本机沙盒内的全部加密数据，卸载或换机前请务必先导出 .dufeng 加密备份；已购买的终身版权益可随时通过「恢复已购买的终身版」找回。</span></p>
-        </div>
-        <div class="card">
-          <h3><span data-lang="en">Contact Support</span><span data-lang="zh">联系开发者</span></h3>
-          <p><span data-lang="en">Email us anytime at <a href="mailto:duanyan0915@gmail.com" style="color:var(--accent-soft);">duanyan0915@gmail.com</a> (replace with your support email before publishing).</span><span data-lang="zh">技术支持与反馈邮箱：<a href="mailto:support@yourdomain.com" style="color:var(--accent-soft);">support@yourdomain.com</a>（托管前请替换为你的真实邮箱）。</span></p>
-        </div>
+
+      <div class="accordion">
+        <details open>
+          <summary>
+            <span data-lang="zh">忘记密语还能找回里面的文件吗？</span>
+            <span data-lang="en">Can I recover my files if I forget a passphrase?</span>
+          </summary>
+          <div class="faq-body">
+            <span data-lang="zh">绝对无法找回。DuFeng 无任何云端服务器、账号体系或开发者后门，密语是解密对应密文块的唯一数学钥匙。强烈建议使用上方《密语锦囊》中的「锚点前缀法」或「人生事实公式」，并在首次封存空白空间时完成盲输复核。</span>
+            <span data-lang="en">No. DuFeng has zero servers, zero accounts, and zero recovery backdoors. Your passphrase is the sole cryptographic key. We strongly recommend adopting an Anchor Prefix or Life-Fact Formula from the Cipher Playbook above and completing the first-seal memory check.</span>
+          </div>
+        </details>
+
+        <details>
+          <summary>
+            <span data-lang="zh">卸载 App 或换新手机后，已存入的文件还在吗？</span>
+            <span data-lang="en">What happens to my files if I uninstall the app or switch phones?</span>
+          </summary>
+          <div class="faq-body">
+            <span data-lang="zh">所有密文 100% 仅存在本机沙盒内，卸载 App 或抹掉设备会永久清空本地密文。卸载或换机前请务必在「设置 → 容器增量导出与合并」导出 <code>.dufeng</code>（DFC2 双层加密）备份文件；已买断的 DuFeng Pro 权益可在重装后通过 Apple ID 一键恢复。</span>
+            <span data-lang="en">All encrypted blocks live strictly in local device storage, so uninstalling permanently erases them. Always export an encrypted DFC2 <code>.dufeng</code> backup before deleting the app or switching devices. Your DuFeng Pro lifetime unlock can always be restored via your Apple Account.</span>
+          </div>
+        </details>
+
+        <details>
+          <summary>
+            <span data-lang="zh">如何在 App 内使用苹果优惠码（Offer Code）免费或折扣解锁 Pro？</span>
+            <span data-lang="en">How do I redeem an Apple Offer Code for DuFeng Pro?</span>
+          </summary>
+          <div class="faq-body">
+            <span data-lang="zh">打开 DuFeng → 进入「设置」→ 点击「升级 DuFeng Pro」→ 点击卡片下方的「兑换优惠码」，在系统原生的苹果兑换弹窗中输入优惠码即可自动校验并永久解锁 DuFeng Pro。</span>
+            <span data-lang="en">Open DuFeng → Settings → Upgrade to DuFeng Pro → tap "Redeem Code" to launch Apple's native StoreKit redemption sheet. Once redeemed, DuFeng verifies and unlocks Pro automatically.</span>
+          </div>
+        </details>
+
+        <details>
+          <summary>
+            <span data-lang="zh">iPhone 和 Android 之间的数据能互通合并吗？</span>
+            <span data-lang="en">Are encrypted backups compatible between iOS and Android?</span>
+          </summary>
+          <div class="faq-body">
+            <span data-lang="zh">100% 字节级互通。iOS 与 Android 实现完全相同的 RFC 9106 Argon2id、HKDF-SHA256、256 KiB 分块 AES-256-GCM 与 <code>DFC2</code> 容器规范；从任意一端导出的 <code>.dufeng</code> 文件都能在另一端按 SHA-256 无冲突增量合并，连同历史版本链与 Markdown 富文本笔记完整保留。</span>
+            <span data-lang="en">100% byte-for-byte compatible. Both iOS and Android implement identical RFC 9106 Argon2id, HKDF-SHA256, 256 KiB Chunked AES-256-GCM, and DFC2 container specs — merging across platforms by SHA-256 with 0 conflicts.</span>
+          </div>
+        </details>
+
+        <details>
+          <summary>
+            <span data-lang="zh">如何联系开发者获取支持或反馈建议？</span>
+            <span data-lang="en">How can I contact the developer for support or feedback?</span>
+          </summary>
+          <div class="faq-body">
+            <span data-lang="zh">欢迎随时发送邮件至 <a href="mailto:support@yourdomain.com" style="color:var(--accent-soft);">support@yourdomain.com</a>（部署前请替换为你的正式支持邮箱），也欢迎在社区分享你的私藏密语玩法。</span>
+            <span data-lang="en">Reach us anytime at <a href="mailto:support@yourdomain.com" style="color:var(--accent-soft);">support@yourdomain.com</a> (replace with your live support email before deployment).</span>
+          </div>
+        </details>
       </div>
     </section>
   </main>
 
   <footer>
     <div class="wrap foot-in">
-      <div>© 2026 DuFeng · 100% Local Zero-Metadata Architecture</div>
+      <div>© 2026 DuFeng 独封 · 100% Local Zero-Metadata Architecture · v1.0.1</div>
       <div class="foot-links">
-        <a href="./privacy.html"><span data-lang="en">Privacy Policy</span><span data-lang="zh">隐私政策</span></a>
-        <a href="./terms.html"><span data-lang="en">Terms of Use</span><span data-lang="zh">使用条款</span></a>
-        <a href="#support"><span data-lang="en">Support</span><span data-lang="zh">技术支持</span></a>
+        <a href="./privacy.html"><span data-lang="zh">隐私政策</span><span data-lang="en">Privacy Policy</span></a>
+        <a href="./terms.html"><span data-lang="zh">使用条款</span><span data-lang="en">Terms of Use</span></a>
+        <a href="#playbook"><span data-lang="zh">密语锦囊</span><span data-lang="en">Cipher Playbook</span></a>
+        <a href="#support"><span data-lang="zh">技术支持</span><span data-lang="en">Support</span></a>
       </div>
     </div>
   </footer>
 
   <script>
-    const btn = document.getElementById('langToggle');
-    const html = document.documentElement;
+    const langBtn = document.getElementById('langToggle');
+    const htmlEl = document.documentElement;
+    const simInput = document.getElementById('simInput');
+    const simOutput = document.getElementById('simOutput');
+    const sbField1 = document.getElementById('sbField1');
+    const sbField2 = document.getElementById('sbField2');
+    const sbField3 = document.getElementById('sbField3');
+    const sbLabel1 = document.getElementById('sbLabel1');
+    const sbLabel2 = document.getElementById('sbLabel2');
+    const sbLabel3 = document.getElementById('sbLabel3');
+    const sbOutput = document.getElementById('sbOutput');
+    const sbBreakdown = document.getElementById('sbBreakdown');
+    const sbLen = document.getElementById('sbLen');
+    const sbEntropy = document.getElementById('sbEntropy');
+    const sbRating = document.getElementById('sbRating');
+    const modeBtns = Array.from(document.querySelectorAll('[data-sb-mode]'));
+
+    let sbMode = 'math';
+
+    function isZh() { return htmlEl.classList.contains('lang-zh'); }
     function setLang(zh) {
-      html.classList.toggle('lang-zh', zh);
-      btn.textContent = zh ? 'EN' : '中文';
+      htmlEl.classList.toggle('lang-zh', zh);
+      htmlEl.lang = zh ? 'zh-Hans' : 'en';
+      langBtn.textContent = zh ? 'EN' : '中文';
+      renderSim(simInput.value);
+      syncSandboxLabels();
+      updateSandbox();
     }
-    if ((navigator.language || '').toLowerCase().startsWith('zh')) setLang(true);
-    btn.addEventListener('click', () => setLang(!html.classList.contains('lang-zh')));
+    langBtn.addEventListener('click', () => setLang(!isZh()));
+
+    // 2. Hero Interactive Blind-Retrieval Simulator (pure client-side demonstration)
+    function hashCoord(str) {
+      let h = 2166136261 >>> 0;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619) >>> 0;
+      }
+      const hex = h.toString(16).toUpperCase().padStart(8, '0');
+      return '#' + hex.slice(0, 4) + '·' + hex.slice(4, 8);
+    }
+    function renderSim(raw) {
+      const val = (raw || '').trim();
+      const zh = isZh();
+      const coord = hashCoord(val || 'empty');
+      if (val === 'daily') {
+        simOutput.innerHTML = `
+          <div>
+            <div style="font-weight:700;font-size:14.5px;color:var(--accent-soft);">${zh ? '🎭 已进入日常「明箱」空间（随时可坦然展示）' : '🎭 Everyday Decoy Vault Unlocked'}</div>
+            <div style="font-size:12.5px;color:var(--ink-2);margin-top:3px;">${zh ? '仅解得属于该密语的普通文件，磁盘上无任何线索指向其他空间。' : 'Only mundane files bound to this cipher appear. Zero clues of other spaces.'}</div>
+            <div class="sim-files">
+              <span class="sim-file">📄 ${zh ? '2026差旅报销发票.pdf' : 'Receipts_2026.pdf'}</span>
+              <span class="sim-file">📄 ${zh ? '京都自由行攻略.md' : 'Kyoto_Guide.md'}</span>
+              <span class="sim-file">🖼️ ${zh ? '家电保修凭证.jpg' : 'Warranty_Card.jpg'}</span>
+            </div>
+          </div>
+          <span class="sim-coord">${coord}</span>`;
+      } else if (val === '4200480054') {
+        simOutput.innerHTML = `
+          <div>
+            <div style="font-weight:700;font-size:14.5px;color:var(--sage);">${zh ? '🧮 乘法规律空间已解锁 · (6×7) 00 (6×8) 00 (6×9)' : '🧮 Math-Pattern Space Unlocked · (6×7) 00 (6×8) 00 (6×9)'}</div>
+            <div style="font-size:12.5px;color:var(--ink-2);margin-top:3px;">${zh ? '外人以为是随机 10 位号码，你 1 秒心算唤醒——下方《密语锦囊》还有 11 种进阶玩法。' : 'Looks like random digits to outsiders; you derive it mentally in 1 second.'}</div>
+            <div class="sim-files">
+              <span class="sim-file">🔐 ${zh ? '冷钱包恢复助记词清单.md · v2' : 'Cold_Wallet_Backup.md · v2'}</span>
+              <span class="sim-file">📄 ${zh ? '股权协议扫描件.pdf · v1' : 'Equity_Agreement.pdf · v1'}</span>
+            </div>
+          </div>
+          <span class="sim-coord">${coord}</span>`;
+      } else if (val === 'No402#milo_photo') {
+        simOutput.innerHTML = `
+          <div>
+            <div style="font-weight:700;font-size:14.5px;color:var(--sage);">${zh ? '⚓ 锚点暗箱已解锁 · 3 份封存资产（纯内存渲染）' : '⚓ Anchor Private Space Unlocked · 3 Assets (RAM Only)'}</div>
+            <div style="font-size:12.5px;color:var(--ink-2);margin-top:3px;">${zh ? '不进系统相册 · EXIF 已彻底抹除 · 切后台秒清内存密钥。' : 'Zero camera roll · EXIF stripped · Instant RAM wipe on background.'}</div>
+            <div class="sim-files">
+              <span class="sim-file">📷 Direct_RAW_01.jpg · v1</span>
+              <span class="sim-file">🎬 Private_4K_Clip.mov · v1</span>
+              <span class="sim-file">📝 ${zh ? '年度反思与密室笔记.md · v3' : 'Private_Journal.md · v3'}</span>
+            </div>
+          </div>
+          <span class="sim-coord">${coord}</span>`;
+      } else {
+        simOutput.innerHTML = `
+          <div>
+            <div style="font-weight:700;font-size:14.5px;color:var(--ink-1);">${zh ? '🌫️ 静默空白空间（0 报错 · 绝不提示“密码错误”）' : '🌫️ Silent Empty Space (Zero Error Clues)'}</div>
+            <div style="font-size:12.5px;color:var(--ink-2);margin-top:3px;">${zh ? '此密语坐标当前无资产。你可以直接存入文件开辟新世界，或静默退出不留痕迹；连续试探将自动触发 1s→2s→4s→8s→24s 冷却。' : 'No assets sealed at this coordinate. Seal new files here or exit without a trace. Rapid probes trigger 1s→2s→4s→8s→24s backoff.'}</div>
+          </div>
+          <span class="sim-coord">${coord}</span>`;
+      }
+    }
+    document.getElementById('simGo').addEventListener('click', () => renderSim(simInput.value));
+    simInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') renderSim(simInput.value); });
+    document.querySelectorAll('.sim-chip').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        simInput.value = chip.dataset.demo;
+        renderSim(simInput.value);
+      });
+    });
+
+    // 3. Accessible Playbook Tabs (selection follows focus + hidden="until-found" + beforematch)
+    const tabs = Array.from(document.querySelectorAll('.playbook-shell [role="tab"]'));
+    const panels = Array.from(document.querySelectorAll('.playbook-shell [role="tabpanel"]'));
+    function activateTab(targetTab, shouldFocus = false) {
+      tabs.forEach((tab, idx) => {
+        const active = tab === targetTab;
+        tab.setAttribute('aria-selected', String(active));
+        tab.tabIndex = active ? 0 : -1;
+        const panel = panels[idx];
+        if (active) {
+          panel.removeAttribute('hidden');
+          panel.tabIndex = 0;
+        } else {
+          panel.setAttribute('hidden', 'until-found');
+          panel.removeAttribute('tabindex');
+        }
+      });
+      if (shouldFocus) targetTab.focus();
+      targetTab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    }
+    tabs.forEach((tab, i) => {
+      tab.tabIndex = i === 0 ? 0 : -1;
+      tab.addEventListener('click', () => activateTab(tab));
+      tab.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight') { e.preventDefault(); activateTab(tabs[(i + 1) % tabs.length], true); }
+        else if (e.key === 'ArrowLeft') { e.preventDefault(); activateTab(tabs[(i - 1 + tabs.length) % tabs.length], true); }
+        else if (e.key === 'Home') { e.preventDefault(); activateTab(tabs[0], true); }
+        else if (e.key === 'End') { e.preventDefault(); activateTab(tabs[tabs.length - 1], true); }
+      });
+    });
+    panels.forEach((panel, idx) => {
+      panel.addEventListener('beforematch', () => activateTab(tabs[idx]));
+    });
+
+    // 4. Upgraded 3-Mode Interactive Cipher Rule Sandbox (Math / QWERTY-Shift / Anchor)
+    const QWERTY_ROWS = ['1234567890-=', 'qwertyuiop[]', 'asdfghjkl;\'', 'zxcvbnm,./'];
+    function shiftQwerty(text, delta) {
+      const pairs = [];
+      let out = '';
+      for (const ch of text) {
+        const lower = ch.toLowerCase();
+        const isUpper = ch !== lower;
+        let mapped = ch;
+        for (const row of QWERTY_ROWS) {
+          const idx = row.indexOf(lower);
+          if (idx !== -1) {
+            const next = row[(idx + delta + row.length) % row.length];
+            mapped = isUpper ? next.toUpperCase() : next;
+            break;
+          }
+        }
+        out += mapped;
+        if (mapped !== ch && pairs.length < 8) pairs.push(`${ch}→${mapped}`);
+      }
+      return { out, pairs };
+    }
+
+    const modePresets = {
+      math: [
+        ['6', '7,8,9', '00'],
+        ['7', '4,5,6,7', '#'],
+        ['8', '6,7,8,9', '@'],
+        ['9', '3,5,7,9', '!']
+      ],
+      qwerty: [
+        ['dufeng2026', '+1', '#milo'],
+        ['secretNote', '+1', '@26'],
+        ['coffee88', '-1', '!room']
+      ],
+      anchor: [
+        ['No402#milo', '_26@', 'photo'],
+        ['NiShuRuDeMiMaCuoWu', '!26_', 'vault'],
+        ['给岁月以文明', '#P73_', 'book']
+      ]
+    };
+    const presetIdx = { math: 0, qwerty: 0, anchor: 0 };
+
+    function syncSandboxLabels() {
+      const zh = isZh();
+      if (sbMode === 'math') {
+        sbLabel1.textContent = zh ? '1. 乘法基数（例如 6）' : '1. Base Multiplier (e.g. 6)';
+        sbLabel2.textContent = zh ? '2. 乘数序列（逗号分隔）' : '2. Factors (comma-separated)';
+        sbLabel3.textContent = zh ? '3. 连接符（如 00 或 #）' : '3. Separator (e.g. 00 or #)';
+      } else if (sbMode === 'qwerty') {
+        sbLabel1.textContent = zh ? '1. 脑海中的普通词/拼音' : '1. Ordinary Word in Mind';
+        sbLabel2.textContent = zh ? '2. 键位偏移（+1 右移 / -1 左移）' : '2. Key Shift (+1 right / -1 left)';
+        sbLabel3.textContent = zh ? '3. 私人符号尾缀（可选）' : '3. Private Suffix (optional)';
+      } else {
+        sbLabel1.textContent = zh ? '1. 个人核心锚点 / 热梗句' : '1. Personal Anchor / Meme';
+        sbLabel2.textContent = zh ? '2. 私人分隔符 / 年份' : '2. Separator / Year';
+        sbLabel3.textContent = zh ? '3. 空间场景尾缀' : '3. Space Tag';
+      }
+    }
+
+    function applySandboxMode(mode, loadDefault = true) {
+      sbMode = mode;
+      modeBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.sbMode === mode)));
+      syncSandboxLabels();
+      if (loadDefault) {
+        const [a, b, c] = modePresets[mode][presetIdx[mode]];
+        sbField1.value = a; sbField2.value = b; sbField3.value = c;
+      }
+      updateSandbox();
+    }
+
+    function estimateEntropyBits(str) {
+      let pool = 0;
+      if (/[a-z]/.test(str)) pool += 26;
+      if (/[A-Z]/.test(str)) pool += 26;
+      if (/[0-9]/.test(str)) pool += 10;
+      if (/[^a-zA-Z0-9\u4e00-\u9fff]/.test(str)) pool += 32;
+      if (/[\u4e00-\u9fff]/.test(str)) pool += 2500;
+      if (pool === 0 || str.length === 0) return 0;
+      const uniqueRatio = new Set(str).size / str.length;
+      return Math.round(str.length * Math.log2(pool) * (0.62 + 0.38 * uniqueRatio));
+    }
+
+    function escapeHtml(s) {
+      return s.replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function updateSandbox() {
+      const zh = isZh();
+      let phrase = '';
+      let chips = [];
+
+      if (sbMode === 'math') {
+        const base = parseInt(sbField1.value.trim(), 10);
+        const factors = sbField2.value.split(/[,，\s]+/).map((n) => parseInt(n, 10)).filter((n) => !Number.isNaN(n));
+        const sep = sbField3.value;
+        if (!Number.isNaN(base) && factors.length > 0) {
+          const products = factors.map((f) => {
+            const p = base * f;
+            chips.push(`${base}×${f} = ${p}`);
+            return String(p);
+          });
+          phrase = products.join(sep);
+          if (sep) chips.push((zh ? '分隔符: ' : 'sep: ') + sep);
+        }
+      } else if (sbMode === 'qwerty') {
+        const delta = parseInt(sbField2.value.trim(), 10) || 1;
+        const { out, pairs } = shiftQwerty(sbField1.value, delta);
+        phrase = out + sbField3.value;
+        chips = pairs;
+        if (sbField3.value) chips.push((zh ? '尾缀: ' : 'tail: ') + sbField3.value);
+      } else {
+        phrase = `${sbField1.value}${sbField2.value}${sbField3.value}`;
+        if (sbField1.value) chips.push((zh ? '锚点: ' : 'root: ') + sbField1.value);
+        if (sbField2.value) chips.push((zh ? '连接: ' : 'join: ') + sbField2.value);
+        if (sbField3.value) chips.push((zh ? '空间: ' : 'room: ') + sbField3.value);
+      }
+
+      const chars = Array.from(phrase).length;
+      const bits = estimateEntropyBits(phrase);
+      const isPureDigits = /^\d+$/.test(phrase);
+      sbOutput.textContent = phrase || (zh ? '（请在上方输入参数）' : '(Enter inputs above)');
+      sbBreakdown.innerHTML = chips.map((c) => `<span class="bd-chip">${escapeHtml(c)}</span>`).join('');
+      sbLen.textContent = zh ? `${chars} 位字符` : `${chars} chars`;
+      sbEntropy.textContent = `~${bits} bits`;
+
+      if (isPureDigits) {
+        sbRating.style.color = 'var(--accent-soft)';
+        sbRating.textContent = zh ? '纯数字规律 · 建议把连接符换成 #/@ 或加字母更抗破解' : 'Digits only · Add a symbol or letters for max security';
+      } else if (bits >= 78 && chars >= 12) {
+        sbRating.style.color = 'var(--sage)';
+        sbRating.textContent = zh ? '极高强度 · 抗 48 MiB Argon2id 离线暴力破解' : 'Very Strong · Argon2id Hardened';
+      } else if (bits >= 50 && chars >= 8) {
+        sbRating.style.color = 'var(--accent-soft)';
+        sbRating.textContent = zh ? '中等强度 · 建议拉长至 12 位以上' : 'Moderate · Extend past 12 chars';
+      } else {
+        sbRating.style.color = 'var(--crimson)';
+        sbRating.textContent = zh ? '偏短偏弱 · 建议增加项数或叠加符号' : 'Weak · Add more terms or symbols';
+      }
+    }
+
+    modeBtns.forEach((btn) => btn.addEventListener('click', () => applySandboxMode(btn.dataset.sbMode, true)));
+    [sbField1, sbField2, sbField3].forEach((el) => el.addEventListener('input', updateSandbox));
+    document.getElementById('sandboxShuffle').addEventListener('click', () => {
+      const list = modePresets[sbMode];
+      presetIdx[sbMode] = (presetIdx[sbMode] + 1) % list.length;
+      applySandboxMode(sbMode, true);
+    });
+
+    // Initialize locale, simulator, and sandbox once all DOM refs are ready
+    applySandboxMode('math', true);
+    setLang((navigator.language || 'zh').toLowerCase().startsWith('zh'));
   </script>
 </body>
 </html>
